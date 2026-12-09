@@ -1,0 +1,70 @@
+{
+  "proyectos-vacio": {
+    "violaciones": [],
+    "reglasSuperadas": 17,
+    "incompletas": [],
+    "version": "4.14.0",
+    "fecha": "2026-12-09T02:56:01.576Z"
+  },
+  "prompt": {
+    "violaciones": [],
+    "reglasSuperadas": 30,
+    "incompletas": [],
+    "version": "4.14.0",
+    "fecha": "2026-12-09T02:56:02.436Z"
+  },
+  "diff": {
+    "violaciones": [],
+    "reglasSuperadas": 27,
+    "incompletas": [],
+    "version": "4.14.0",
+    "fecha": "2026-12-09T02:56:02.976Z"
+  },
+  "casos": {
+    "violaciones": [],
+    "reglasSuperadas": 24,
+    "incompletas": [],
+    "version": "4.14.0",
+    "fecha": "2026-12-09T02:56:03.551Z"
+  },
+  "ejecutar": {
+    "violaciones": [],
+    "reglasSuperadas": 30,
+    "incompletas": [],
+    "version": "4.14.0",
+    "fecha": "2026-12-09T02:56:04.276Z"
+  },
+  "comparar": {
+    "violaciones": [],
+    "reglasSuperadas": 34,
+    "incompletas": [
+      {
+        "regla": "color-contrast",
+        "descripcion": "Elements must meet minimum color contrast ratio thresholds",
+        "nodos": 15
+      }
+    ],
+    "version": "4.14.0",
+    "fecha": "2026-12-09T02:56:07.978Z"
+  },
+  "comparar-detalle": {
+    "violaciones": [],
+    "reglasSuperadas": 35,
+    "incompletas": [
+      {
+        "regla": "color-contrast",
+        "descripcion": "Elements must meet minimum color contrast ratio thresholds",
+        "nodos": 25
+      }
+    ],
+    "version": "4.14.0",
+    "fecha": "2026-12-09T02:56:09.291Z"
+  },
+  "ajustes": {
+    "violaciones": [],
+    "reglasSuperadas": 26,
+    "incompletas": [],
+    "version": "4.14.0",
+    "fecha": "2026-12-09T02:56:10.427Z"
+  }
+}

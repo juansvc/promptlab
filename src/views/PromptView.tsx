@@ -70,7 +70,7 @@ export function PromptView({ project }: { project: Project }) {
         {prompt.name}
       </SectionTitle>
 
-      <div className="grid gap-6 xl:grid-cols-[16rem_1fr]">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[16rem_1fr]">
         <aside aria-label="Historial de versiones">
           <h3 className="font-semibold mb-2">Versiones</h3>
           {versions.length === 0 && <p className="hint">Todavía no hay versiones. Escribe el prompt y guárdalo como versión 1.</p>}
@@ -122,7 +122,7 @@ export function PromptView({ project }: { project: Project }) {
             )}
           </section>
         ) : (
-          <section aria-label="Editor del prompt" className="grid gap-6 2xl:grid-cols-[1fr_24rem]">
+          <section aria-label="Editor del prompt" className="grid grid-cols-1 gap-6 2xl:grid-cols-[1fr_24rem]">
             <div className="space-y-4">
               <p className="hint">
                 Editando a partir de la versión {base?.number ?? '—'}. {dirty ? <strong className="text-warn">Hay cambios sin guardar.</strong> : 'Sin cambios.'} Las variables se escriben entre llaves dobles, por ejemplo <code className="mono cm-variable px-1">{`{{${project.inputVariable}}}`}</code>.

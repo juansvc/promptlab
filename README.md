@@ -37,6 +37,8 @@ npm test             # pruebas unitarias (métricas, prompts, motor de ejecució
 npm run build
 npx playwright install chromium   # solo la primera vez
 npm run test:e2e     # flujo completo con el simulador; guarda capturas en docs/capturas
+python3 scripts/criterio_externo.py exportacion.json   # recalcula las métricas sin usar el código de la app
+python3 scripts/test_criterio_externo.py              # pruebas del criterio externo
 ```
 
 Requisitos: Node.js 20 o posterior y un navegador Chromium para las pruebas de extremo a extremo.
@@ -47,6 +49,7 @@ Requisitos: Node.js 20 o posterior y un navegador Chromium para las pruebas de e
 |---|---|---|---|
 | v0.1.0 (`53a2892`) | 2026-11-11 | Primer incremento funcional (Entrega 2) | `docs/evidencias/axe-2026-11-11.json`, `cors-navegador-2026-11-11.json`, `lighthouse-*.json` |
 | v0.2.0 | 2026-12-08 | Correcciones de la revisión de la Entrega 2: reglas de frontera, coste parcial, copia de casos por ejecución, referencias revisadas, gestión del foco | `docs/evidencias/v0.2.0/` |
+| v0.2.1 | 2026-12-08 | Contraste de foco y controles (WCAG 1.4.11), diseño adaptable sin desplazamiento horizontal, script independiente del criterio externo | `docs/evidencias/v0.2.1/` |
 
 ## Prototipo de bajo nivel
 
@@ -71,7 +74,7 @@ src/db/          IndexedDB (Dexie) y exportación/importación
 src/store/       estado en memoria (claves y progreso)
 src/views/       pantallas: proyectos, prompt, casos, ejecutar, comparar, ajustes
 src/data/        caso de estudio: facturas sintéticas, versiones de ejemplo y tarifas
-scripts/         generador determinista de las facturas sintéticas
+scripts/         generador de facturas sintéticas y criterio externo independiente (Python)
 tests/e2e/       pruebas de extremo a extremo con Playwright
 docs/            instrumentos de evaluación, capturas y evidencias de pruebas
 public/prototipo prototipo de bajo nivel navegable

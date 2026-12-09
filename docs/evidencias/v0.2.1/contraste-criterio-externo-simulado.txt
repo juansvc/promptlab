@@ -1,0 +1,14 @@
+Contraste entre la aplicación (resumen por alternativa) y scripts/criterio_externo.py
+Ejecución simulada de 240 llamadas (4 alternativas x 20 casos de prueba x 3 repeticiones), 2026-12-08.
+
+Aplicación:
+[{"alt":"v1 · simulado-preciso","esquema":"100,0 %","exactitud":"96,7 %"},{"alt":"v1 · simulado-rapido","esquema":"96,7 %","exactitud":"82,0 %"},{"alt":"v2 · simulado-preciso","esquema":"100,0 %","exactitud":"99,0 %"},{"alt":"v2 · simulado-rapido","esquema":"96,7 %","exactitud":"90,3 %"}]
+
+Script independiente:
+Aviso: ejecución simulada; sus cifras no representan modelos reales.
+Ejecución: Ejecución del 8/12/26, 9:44 p. m. (bc3d8315-81ec-499d-a101-002ab417de69)
+  v1 · simulado-preciso            llamadas= 60  esquema=100.00 %  exactitud= 96.67 %  cumple
+  v1 · simulado-rapido             llamadas= 60  esquema= 96.67 %  exactitud= 82.00 %  cumple
+  v2 · simulado-preciso            llamadas= 60  esquema=100.00 %  exactitud= 99.00 %  cumple
+  v2 · simulado-rapido             llamadas= 60  esquema= 96.67 %  exactitud= 90.33 %  cumple
+Mejor alternativa: v2 · simulado-preciso

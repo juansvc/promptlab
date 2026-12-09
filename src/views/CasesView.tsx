@@ -41,7 +41,7 @@ export function CasesView({ project }: { project: Project }) {
           Cada caso es un documento con el valor esperado de cada campo. Sin casos no se puede comparar.
         </EmptyState>
       ) : (
-        <div className="grid gap-6 xl:grid-cols-[22rem_1fr]">
+        <div className="grid grid-cols-1 gap-6 xl:grid-cols-[22rem_1fr]">
           <div>
             <label className="field-label" htmlFor="split-filter">Mostrar</label>
             <select id="split-filter" className="input mb-3" value={split} onChange={(e) => setSplit(e.target.value as typeof split)}>
@@ -109,7 +109,7 @@ function CaseEditor({ project, testCase }: { project: Project; testCase: TestCas
           </select>
         </div>
       </div>
-      <div className="grid gap-4 2xl:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 2xl:grid-cols-2">
         <div>
           <label className="field-label" htmlFor="case-input">Texto del documento</label>
           <textarea id="case-input" className="input mono text-xs" rows={22} value={c.input} onChange={(e) => setC({ ...c, input: e.target.value })} />

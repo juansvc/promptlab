@@ -33,7 +33,7 @@ function KeysSection() {
         <p>Se guardan solo en la memoria de esta pestaña. No se escriben en el almacenamiento del navegador ni en las exportaciones, y se borran al recargar o cerrar la pestaña.</p>
         <p>Se envían únicamente al proveedor correspondiente, directamente desde tu navegador. Aun así, cualquier código que se ejecute en la página podría leerlas: usa claves propias con límite de gasto y revócalas al terminar.</p>
       </Notice>
-      <div className="grid gap-4 md:grid-cols-3 mt-4">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-3 mt-4">
         {REAL_PROVIDERS.map((p) => (
           <div key={p} className="panel p-4">
             <label className="field-label" htmlFor={`key-${p}`}>{PROVIDER_NAMES[p]}</label>
@@ -98,7 +98,7 @@ function ProviderCheckSection() {
       <p className="hint mb-4 max-w-[70ch]">
         Hace una llamada mínima (unos pocos tokens) desde este dominio para comprobar que el proveedor acepta llamadas desde el navegador, que la clave funciona y que el modelo existe. Hazla desde el despliegue en Vercel y guarda el resultado como evidencia.
       </p>
-      <div className="grid gap-4 md:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         {REAL_PROVIDERS.map((p) => (
           <div key={p} className="panel p-4">
             <p className="font-semibold mb-2">{PROVIDER_NAMES[p]}</p>
@@ -110,7 +110,7 @@ function ProviderCheckSection() {
         ))}
       </div>
       {checks && checks.length > 0 && (
-        <div className="mt-4 overflow-x-auto">
+        <div className="mt-4 relative overflow-x-auto">
           <table className="tbl panel">
             <thead><tr><th>Fecha</th><th>Proveedor</th><th>Modelo</th><th>Origen</th><th>Resultado</th></tr></thead>
             <tbody>
@@ -144,7 +144,7 @@ function PricesSection() {
         <span id="prices-title">Tarifas</span>
       </SectionTitle>
       <p className="hint mb-3 max-w-[70ch]">USD por millón de tokens. Los precios cambian: verifica la fuente y actualiza la fecha antes de cada experimento. Cada ejecución guarda una copia de las tarifas que usó.</p>
-      <div className="overflow-x-auto panel">
+      <div className="relative relative overflow-x-auto panel">
         <table className="tbl min-w-[56rem]">
           <thead><tr><th>Proveedor</th><th>Modelo</th><th className="num">Entrada</th><th className="num">Entrada en caché</th><th className="num">Escritura en caché</th><th className="num">Salida</th><th>Consultada</th><th>Fuente</th><th></th></tr></thead>
           <tbody>

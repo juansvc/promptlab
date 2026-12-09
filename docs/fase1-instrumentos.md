@@ -115,4 +115,6 @@ Repositorio: https://github.com/juansvc/promptlab · Despliegue: https://promptl
 |---|---|---|---|---|---|---|---|
 | 2026-11-11 | Primer incremento funcional: RF01–RF17 | OE3–OE5 | 53a2892 | https://promptlab-eight-eta.vercel.app | 35 unitarias y 7 de extremo a extremo: todas superadas | docs/capturas | Implementación previa al prototipo de bajo nivel |
 | 2026-11-11 | Despliegue en Vercel y comprobación desde producción | OE4 | 53a2892 | https://promptlab-eight-eta.vercel.app | CORS de los tres proveedores (401, 401, 400) y bloqueo de dominios ajenos por la CSP | — | Pendiente: verificación con claves reales |
+| 2026-12-08 | v0.2.0: correcciones de la revisión de la Entrega 2 | OE3–OE5 | etiqueta v0.2.0 | https://promptlab-eight-eta.vercel.app | 46 unitarias y 9 E2E superadas; axe 223 comprobaciones sin incumplimientos | docs/capturas | Reglas de frontera, coste parcial, copia de casos, referencias revisadas, foco |
+| 2026-12-08 | v0.2.1: contraste, diseño adaptable y criterio externo | OE2, OE5, OE6 | etiqueta v0.2.1 | https://promptlab-eight-eta.vercel.app | 46 unitarias, 9 E2E y 4 del criterio externo superadas; sin desplazamiento horizontal en 18 combinaciones | docs/evidencias/v0.2.1 | Script independiente coincide con la app en 240 llamadas simuladas |
 | | | | | | | | |

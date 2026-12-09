@@ -160,7 +160,7 @@ export function RunView({ project, onDone }: { project: Project; onDone: (runId:
             <p className="hint mb-3">
               Cada alternativa es una versión de prompt con un modelo. Para saber qué versión funciona mejor, compara versiones con el mismo modelo; para elegir modelo, compara modelos con la misma versión.
             </p>
-            <div className="overflow-x-auto">
+            <div className="relative relative overflow-x-auto">
               <table className="tbl min-w-[52rem]">
                 <thead>
                   <tr>
@@ -270,7 +270,7 @@ export function RunView({ project, onDone }: { project: Project; onDone: (runId:
         {runs.length === 0 ? (
           <p className="hint">Todavía no hay ejecuciones.</p>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="relative relative overflow-x-auto">
             <table className="tbl panel">
               <thead><tr><th>Nombre</th><th>Fecha</th><th>Estado</th><th className="num">Alternativas</th><th className="num">Casos</th><th></th></tr></thead>
               <tbody>

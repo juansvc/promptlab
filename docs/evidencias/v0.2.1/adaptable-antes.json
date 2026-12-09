@@ -1,0 +1,31 @@
+{
+  "fecha": "2026-12-08",
+  "version": "v0.2.0",
+  "nota": "Ancho del documento frente al ancho de la ventana; desbordaPagina = desplazamiento horizontal de toda la página.",
+  "resultados": {
+    "movil (390 px)": {
+      "proyectos": 390,
+      "prompt": 390,
+      "casos": 508,
+      "ejecutar": 785,
+      "comparar": 986,
+      "ajustes": 390
+    },
+    "tableta (768 px)": {
+      "proyectos": 768,
+      "prompt": 768,
+      "casos": 768,
+      "ejecutar": 793,
+      "comparar": 994,
+      "ajustes": 768
+    },
+    "escritorio (1440 px)": {
+      "proyectos": 1440,
+      "prompt": 1440,
+      "casos": 1440,
+      "ejecutar": 1440,
+      "comparar": 1440,
+      "ajustes": 1440
+    }
+  }
+}

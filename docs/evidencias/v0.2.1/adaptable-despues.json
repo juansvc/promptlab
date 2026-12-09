@@ -1,0 +1,110 @@
+{
+  "movil:proyectos": {
+    "ancho": 390,
+    "contenido": 390,
+    "desbordaPagina": false,
+    "tablasConDesplazamiento": 0
+  },
+  "movil:prompt": {
+    "ancho": 390,
+    "contenido": 390,
+    "desbordaPagina": false,
+    "tablasConDesplazamiento": 0
+  },
+  "movil:casos": {
+    "ancho": 390,
+    "contenido": 390,
+    "desbordaPagina": false,
+    "tablasConDesplazamiento": 0
+  },
+  "movil:ejecutar": {
+    "ancho": 390,
+    "contenido": 390,
+    "desbordaPagina": false,
+    "tablasConDesplazamiento": 1
+  },
+  "movil:comparar": {
+    "ancho": 390,
+    "contenido": 390,
+    "desbordaPagina": false,
+    "tablasConDesplazamiento": 3
+  },
+  "movil:ajustes": {
+    "ancho": 390,
+    "contenido": 390,
+    "desbordaPagina": false,
+    "tablasConDesplazamiento": 1
+  },
+  "tableta:proyectos": {
+    "ancho": 768,
+    "contenido": 768,
+    "desbordaPagina": false,
+    "tablasConDesplazamiento": 0
+  },
+  "tableta:prompt": {
+    "ancho": 768,
+    "contenido": 768,
+    "desbordaPagina": false,
+    "tablasConDesplazamiento": 0
+  },
+  "tableta:casos": {
+    "ancho": 768,
+    "contenido": 768,
+    "desbordaPagina": false,
+    "tablasConDesplazamiento": 0
+  },
+  "tableta:ejecutar": {
+    "ancho": 768,
+    "contenido": 768,
+    "desbordaPagina": false,
+    "tablasConDesplazamiento": 1
+  },
+  "tableta:comparar": {
+    "ancho": 768,
+    "contenido": 768,
+    "desbordaPagina": false,
+    "tablasConDesplazamiento": 2
+  },
+  "tableta:ajustes": {
+    "ancho": 768,
+    "contenido": 768,
+    "desbordaPagina": false,
+    "tablasConDesplazamiento": 1
+  },
+  "escritorio:proyectos": {
+    "ancho": 1440,
+    "contenido": 1440,
+    "desbordaPagina": false,
+    "tablasConDesplazamiento": 0
+  },
+  "escritorio:prompt": {
+    "ancho": 1440,
+    "contenido": 1440,
+    "desbordaPagina": false,
+    "tablasConDesplazamiento": 0
+  },
+  "escritorio:casos": {
+    "ancho": 1440,
+    "contenido": 1440,
+    "desbordaPagina": false,
+    "tablasConDesplazamiento": 0
+  },
+  "escritorio:ejecutar": {
+    "ancho": 1440,
+    "contenido": 1440,
+    "desbordaPagina": false,
+    "tablasConDesplazamiento": 0
+  },
+  "escritorio:comparar": {
+    "ancho": 1440,
+    "contenido": 1440,
+    "desbordaPagina": false,
+    "tablasConDesplazamiento": 0
+  },
+  "escritorio:ajustes": {
+    "ancho": 1440,
+    "contenido": 1440,
+    "desbordaPagina": false,
+    "tablasConDesplazamiento": 0
+  }
+}

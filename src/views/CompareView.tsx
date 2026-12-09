@@ -93,7 +93,7 @@ function Results({ project, run, executions, cases }: { project: Project; run: R
       <section aria-labelledby="sum-title">
         <h3 id="sum-title" className="font-semibold mb-1">Resumen por alternativa</h3>
         <p className="hint mb-2">Valores originales de cada métrica. Pasa el cursor o enfoca cada encabezado para ver su definición.</p>
-        <div className="overflow-x-auto panel">
+        <div className="relative relative overflow-x-auto panel">
           <table className="tbl min-w-[60rem]">
             <thead>
               <tr>
@@ -143,7 +143,7 @@ function Results({ project, run, executions, cases }: { project: Project; run: R
         </div>
       </section>
 
-      <section className="grid gap-6 2xl:grid-cols-[1fr_28rem]" aria-label="Comparación entre dos alternativas">
+      <section className="grid grid-cols-1 gap-6 2xl:grid-cols-[1fr_28rem]" aria-label="Comparación entre dos alternativas">
         <div className="panel p-4">
           <h3 className="font-semibold mb-1">Exactitud por caso</h3>
           <p className="hint mb-3">Cada celda es un caso. El número indica cuántos campos coincidieron con la referencia, como media de las repeticiones, con un decimal cuando no es entero. Selecciona una celda para ver las salidas.</p>
@@ -183,7 +183,7 @@ function Results({ project, run, executions, cases }: { project: Project; run: R
 
       {inspect && <Inspector project={project} run={run} executions={executions} cases={cases} {...inspect} onClose={() => setInspect(null)} />}
 
-      <section className="grid gap-6 2xl:grid-cols-2">
+      <section className="grid grid-cols-1 gap-6 2xl:grid-cols-2">
         <div className="panel p-4">
           <h3 className="font-semibold mb-1">Exactitud frente a coste</h3>
           <p className="hint mb-3">Arriba a la izquierda: más exacta y más barata. El color indica el modelo y la forma, la versión del prompt. El coste es estimado por llamada, solo con las llamadas que informaron consumo.</p>
@@ -209,7 +209,7 @@ function Results({ project, run, executions, cases }: { project: Project; run: R
             <p className="hint">No hay datos de consumo para estimar el coste.</p>
           )}
         </div>
-        <div className="panel p-4 overflow-x-auto">
+        <div className="panel p-4 relative overflow-x-auto">
           <h3 className="font-semibold mb-1">Resultados por campo</h3>
           <p className="hint mb-3">Proporción de aciertos de cada campo. Entre paréntesis, omisiones (∅) y valores inventados (+).</p>
           <table className="tbl">
@@ -250,7 +250,7 @@ function verdictTitle(p: PairComparison, a: string, b: string): string {
 
 function CaseStrip({ run, summaries, cases, fields, onPick, selected }: { run: Run; summaries: AlternativeSummary[]; cases: TestCase[]; fields: number; onPick: (a: string, c: string) => void; selected: { altId: string; caseId: string } | null }) {
   return (
-    <div className="overflow-x-auto">
+    <div className="relative relative overflow-x-auto">
       <table className="text-xs border-separate border-spacing-1">
         <thead>
           <tr>
@@ -305,12 +305,12 @@ function Inspector({ project, run, executions, cases, altId, caseId, onClose }: 
         <h3 className="font-semibold mr-auto">{alt.label} · caso <span className="mono">{tc.code}</span> ({tc.kind})</h3>
         <button className="btn btn-ghost" onClick={onClose}>Cerrar detalle</button>
       </div>
-      <div className="grid gap-4 2xl:grid-cols-[22rem_1fr]">
+      <div className="grid grid-cols-1 gap-4 2xl:grid-cols-[22rem_1fr]">
         <details open>
           <summary className="cursor-pointer font-semibold text-sm mb-2">Texto del caso</summary>
           <pre role="region" tabIndex={0} aria-label="Texto del caso" className="mono text-xs whitespace-pre-wrap bg-paper rounded p-2 max-h-96 overflow-auto">{tc.input}</pre>
         </details>
-        <div className="overflow-x-auto">
+        <div className="relative relative overflow-x-auto">
           <table className="tbl">
             <thead>
               <tr>
