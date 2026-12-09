@@ -91,18 +91,52 @@ export function normalizeId(v: unknown): string | null {
 /** sin_salida: la ejecución falló o el JSON no es válido, así que el campo no se pudo leer. */
 export type FieldOutcome = 'correcto' | 'incorrecto' | 'omision' | 'inventado' | 'sin_salida';
 
+/** Tolerancia de los importes, en unidades monetarias. La igualdad está incluida. */
+export const AMOUNT_TOLERANCE = 0.01;
+
+/**
+ * Valor ausente para la exactitud: propiedad omitida, null o cadena vacía.
+ * La exactitud mide si el dato extraído es el correcto; si la forma de la salida es la pactada
+ * lo mide el cumplimiento del esquema, que sí distingue estos tres casos.
+ */
+export function isMissing(v: unknown): boolean {
+  return v === undefined || v === null || (typeof v === 'string' && v.trim() === '');
+}
+
+/**
+ * Lee un importe. Admite un número o una cadena con un único separador decimal (punto o coma)
+ * y sin separador de miles. Cualquier otra cosa, incluidos los booleanos, no es un importe.
+ */
+export function parseAmount(v: unknown): number | null {
+  if (typeof v === 'number') return Number.isFinite(v) ? v : null;
+  if (typeof v !== 'string') return null;
+  const s = v.trim();
+  if (!/^-?\d+(?:[.,]\d+)?$/.test(s)) return null;
+  return Number(s.replace(',', '.'));
+}
+
+/** Lee un entero: un número entero o una cadena formada solo por dígitos. */
+export function parseInteger(v: unknown): number | null {
+  if (typeof v === 'number') return Number.isInteger(v) ? v : null;
+  if (typeof v === 'string' && /^-?\d+$/.test(v.trim())) return Number(v.trim());
+  return null;
+}
+
 /** Compara un campo con su referencia según las reglas del apartado 3.3.7. */
 export function compareField(type: FieldType, expected: unknown, actual: unknown): FieldOutcome {
-  const missing = actual === undefined || actual === null || (typeof actual === 'string' && actual.trim() === '');
+  const missing = isMissing(actual);
   if (expected === null || expected === undefined) return missing ? 'correcto' : 'inventado';
   if (missing) return 'omision';
   switch (type) {
     case 'amount': {
-      const n = typeof actual === 'number' ? actual : Number(String(actual).replace(',', '.'));
-      return Number.isFinite(n) && Math.abs(n - Number(expected)) <= 0.01 + 1e-9 ? 'correcto' : 'incorrecto';
+      const n = parseAmount(actual);
+      const e = parseAmount(expected);
+      return n !== null && e !== null && Math.abs(n - e) <= AMOUNT_TOLERANCE + 1e-9 ? 'correcto' : 'incorrecto';
     }
-    case 'integer':
-      return Number(actual) === Number(expected) ? 'correcto' : 'incorrecto';
+    case 'integer': {
+      const n = parseInteger(actual);
+      return n !== null && n === parseInteger(expected) ? 'correcto' : 'incorrecto';
+    }
     case 'date': {
       const a = normalizeDate(actual);
       return a !== null && a === normalizeDate(expected) ? 'correcto' : 'incorrecto';
@@ -159,7 +193,10 @@ function normalizeForSignature(type: FieldType, v: unknown): unknown {
   if (v === undefined || v === null) return null;
   if (type === 'date') return normalizeDate(v) ?? v;
   if (type === 'text') return normalizeText(v);
-  if (type === 'amount') return Math.round(Number(v) * 100) / 100;
+  if (type === 'amount') {
+    const n = parseAmount(v);
+    return n === null ? v : Math.round(n * 100) / 100;
+  }
   return v;
 }
 
@@ -212,9 +249,14 @@ export interface AlternativeSummary {
   /** Casos cuyas repeticiones produjeron valores distintos. */
   inconsistentCases: number;
   byField: Record<string, FieldStats>;
-  /** Suma de coste estimado; null si ninguna ejecución tiene consumo. */
+  /** Suma del coste estimado de las llamadas con consumo informado; null si ninguna lo tiene. */
   costTotal: number | null;
-  costPerCase: number | null;
+  /** true si alguna llamada no informó consumo: costTotal es entonces un importe parcial. */
+  costPartial: boolean;
+  /** Llamadas con consumo informado y tarifa disponible. */
+  costCalls: number;
+  /** Coste medio por llamada, calculado solo con las llamadas que informaron consumo. */
+  costPerCall: number | null;
   costUnavailable: number;
   ttftMedian: number | null;
   totalMedian: number | null;
@@ -280,7 +322,9 @@ export function summarizeAlternative(
     inconsistentCases: inconsistent,
     byField,
     costTotal: cost,
-    costPerCase: cost !== null && caseValues.length ? cost / caseValues.length : null,
+    costPartial: cost !== null && costUnavailable > 0,
+    costCalls: n - costUnavailable,
+    costPerCall: cost !== null && n - costUnavailable > 0 ? cost / (n - costUnavailable) : null,
     costUnavailable,
     ttftMedian: median(ttft),
     totalMedian: median(total),
@@ -299,7 +343,13 @@ export interface PairComparison {
   aBetter: number;
   bBetter: number;
   ties: number;
-  verdict: 'A' | 'B' | 'insuficiente';
+  /**
+   * A o B: la diferencia media supera estrictamente el umbral.
+   * empate: diferencia media exactamente nula.
+   * bajo_umbral: diferencia no nula, pero igual o menor que el umbral; no prueba que sean equivalentes.
+   * pocos_casos: menos casos en común que el mínimo; no se interpreta la diferencia.
+   */
+  verdict: 'A' | 'B' | 'empate' | 'bajo_umbral' | 'pocos_casos';
   reason: string;
 }
 
@@ -320,15 +370,42 @@ export function comparePair(a: AlternativeSummary, b: AlternativeSummary, releva
     else bBetter++;
   }
   const meanDiff = shared.length ? sum / shared.length : 0;
-  let verdict: PairComparison['verdict'] = 'insuficiente';
+  const d = Math.abs(meanDiff);
+  let verdict: PairComparison['verdict'];
   let reason: string;
-  if (shared.length < MIN_CASES_FOR_VERDICT) reason = `Solo hay ${shared.length} casos en común; se necesitan al menos ${MIN_CASES_FOR_VERDICT}.`;
-  else if (Math.abs(meanDiff) < relevance) reason = `La diferencia media (${pct(Math.abs(meanDiff))}) es menor que el umbral de relevancia (${pct(relevance)}).`;
-  else {
+  if (shared.length < MIN_CASES_FOR_VERDICT) {
+    verdict = 'pocos_casos';
+    reason = `Solo hay ${shared.length} casos en común; se necesitan al menos ${MIN_CASES_FOR_VERDICT} para interpretar la diferencia.`;
+  } else if (d < 1e-12) {
+    verdict = 'empate';
+    reason = `Las dos alternativas obtienen la misma exactitud media en los ${shared.length} casos en común.`;
+  } else if (d <= relevance + 1e-12) {
+    verdict = 'bajo_umbral';
+    reason = `La diferencia media (${pp(d)}) no supera el umbral de relevancia (${pp(relevance)}). Esto no demuestra que sean equivalentes.`;
+  } else {
     verdict = meanDiff > 0 ? 'A' : 'B';
-    reason = `Diferencia media de ${pct(Math.abs(meanDiff))} en ${shared.length} casos, por encima del umbral de ${pct(relevance)}.`;
+    reason = `Diferencia media de ${pp(d)} en ${shared.length} casos, por encima del umbral de ${pp(relevance)}.`;
   }
   return { sharedCases: shared.length, meanDiff, aBetter, bBetter, ties, verdict, reason };
+}
+
+/** Diferencia entre dos proporciones expresada en puntos porcentuales. */
+export function pp(x: number, digits = 1): string {
+  return `${(x * 100).toLocaleString('es-EC', { minimumFractionDigits: digits, maximumFractionDigits: digits })} pp`;
+}
+
+/**
+ * Texto y nivel de una celda de la tira de casos. El número es la media de campos correctos entre
+ * repeticiones; se muestra con un decimal cuando no es entero y nunca se redondea hasta «todos correctos».
+ */
+export function caseCell(meanAccuracy: number, fields: number): { label: string; level: 'todos' | 'alto' | 'medio' | 'bajo' } {
+  const correct = meanAccuracy * fields;
+  const whole = Math.abs(correct - Math.round(correct)) < 1e-9;
+  let shown = whole ? Math.round(correct) : Math.round(correct * 10) / 10;
+  if (!whole && shown >= fields) shown = Math.floor(correct * 10) / 10;
+  const label = whole ? String(shown) : shown.toLocaleString('es-EC', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const level = meanAccuracy >= 1 - 1e-9 ? 'todos' : meanAccuracy >= 0.8 ? 'alto' : meanAccuracy >= 0.5 ? 'medio' : 'bajo';
+  return { label, level };
 }
 
 export function pct(x: number, digits = 1): string {
@@ -360,7 +437,8 @@ export function forecastRun(
     }
     for (const ct of caseTokens) {
       const inTok = (promptTokensByVersion[alt.versionId] ?? 0) + ct;
-      // Se supone que la salida ocupa la mitad del máximo permitido: es una previsión, no una medida.
+      // Previsión, no medida: la entrada se estima por caracteres y la salida se supone igual a la mitad
+      // del máximo permitido. El coste real se calcula después con el consumo que informa el proveedor.
       const outTok = Math.round(alt.maxOutputTokens / 2);
       cost += (repetitions * (inTok * price.input + outTok * price.output)) / 1_000_000;
     }

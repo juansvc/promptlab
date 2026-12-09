@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { writeFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 
 /**
  * Auditoría automática de accesibilidad (WCAG 2.0, 2.1 y 2.2, niveles A y AA) con axe-core
@@ -15,7 +15,9 @@ async function audit(page: Page, name: string) {
   report[name] = {
     violaciones: r.violations.map((v) => ({ regla: v.id, impacto: v.impact, descripcion: v.help, nodos: v.nodes.length, ejemplo: v.nodes[0]?.target })),
     reglasSuperadas: r.passes.length,
-    incompletas: r.incomplete.length,
+    incompletas: r.incomplete.map((v) => ({ regla: v.id, descripcion: v.help, nodos: v.nodes.length })),
+    version: r.testEngine.version,
+    fecha: r.timestamp,
   };
   return r.violations;
 }
@@ -40,12 +42,15 @@ test('auditoría axe de las pantallas principales', async ({ page }) => {
   await audit(page, 'comparar-detalle');
   await page.goto('/#/ajustes');
   await audit(page, 'ajustes');
-  mkdirSync('docs/evidencias', { recursive: true });
-  writeFileSync('docs/evidencias/axe-2026-11-11.json', JSON.stringify(report, null, 2));
+  const version = JSON.parse(readFileSync('package.json', 'utf8')).version;
+  mkdirSync(`docs/evidencias/v${version}`, { recursive: true });
+  writeFileSync(`docs/evidencias/v${version}/axe.json`, JSON.stringify(report, null, 2));
 });
 
 test('recorrido con teclado: crear proyecto y llegar al editor sin ratón', async ({ page }) => {
   await page.goto('/#/');
+  // Se espera a que la aplicación esté montada antes de empezar a tabular.
+  await expect(page.getByRole('button', { name: 'Crear el proyecto de ejemplo' })).toBeVisible();
   await page.keyboard.press('Tab');
   await expect(page.getByRole('link', { name: 'Saltar al contenido' })).toBeFocused();
   // Avanzar con Tab hasta el botón principal y activarlo con Enter.
@@ -60,4 +65,29 @@ test('recorrido con teclado: crear proyecto y llegar al editor sin ratón', asyn
   await page.keyboard.press('Tab');
   const outline = await page.evaluate(() => getComputedStyle(document.activeElement as Element).outlineStyle);
   expect(outline).not.toBe('none');
+});
+
+test('comprobaciones complementarias: foco al navegar, avisos anunciados y alternativa textual del gráfico', async ({ page }) => {
+  await page.goto('/?simulador=rapido#/');
+  await page.getByRole('button', { name: 'Crear el proyecto de ejemplo' }).click();
+  await expect(page.getByText('Versión 2', { exact: true })).toBeVisible();
+
+  // Gestión del foco: al cambiar de paso, el foco pasa al contenido principal.
+  await page.getByRole('link', { name: /Casos de prueba/ }).click();
+  await expect(page.locator('main#main')).toBeFocused();
+
+  // La validación estructural se anuncia en una región viva.
+  await page.getByRole('link', { name: /Prompt y versiones/ }).click();
+  await expect(page.getByText('Validación estructural').locator('..').locator('[aria-live="polite"]')).toHaveCount(1);
+
+  // El progreso de la ejecución se anuncia y el gráfico tiene una descripción textual.
+  await page.getByRole('link', { name: /Ejecutar/ }).click();
+  await page.getByLabel('Repeticiones por caso').fill('1');
+  await page.getByRole('button', { name: /Ejecutar 80 llamadas/ }).click();
+  await expect(page.getByRole('heading', { name: 'Resumen por alternativa' })).toBeVisible({ timeout: 60_000 });
+  const chart = page.getByRole('img', { name: /Gráfico de exactitud frente a coste/ });
+  await expect(chart).toHaveCount(1);
+  expect(await chart.getAttribute('aria-label')).toMatch(/v1 .*%/);
+  // La tabla de resultados por campo ofrece los mismos datos en formato tabular.
+  await expect(page.getByRole('columnheader', { name: 'Campo', exact: true })).toBeVisible();
 });

@@ -152,6 +152,7 @@ export function PromptView({ project }: { project: Project }) {
               <div className="panel p-4">
                 <h3 className="font-semibold mb-1">Validación estructural</h3>
                 <p className="hint mb-3">Comprueba que el prompt tenga sus partes. No indica si sus resultados serán correctos: eso lo dice la comparación.</p>
+                <div aria-live="polite">
                 {issues.length === 0 ? (
                   <p className="pill pill-ok">✓ Sin observaciones</p>
                 ) : (
@@ -164,14 +165,15 @@ export function PromptView({ project }: { project: Project }) {
                     ))}
                   </ul>
                 )}
+                </div>
               </div>
               <div className="panel p-4">
                 <h3 className="font-semibold mb-1">Vista previa con el caso {sampleCase?.code ?? ''}</h3>
                 <p className="hint mb-3">Así llegarán los mensajes al modelo. Unos {roughTokens(preview.system + preview.user).toLocaleString('es-EC')} tokens de entrada (estimación).</p>
                 <p className="text-xs font-semibold text-muted">Mensaje de sistema (instrucciones)</p>
-                <pre tabIndex={0} aria-label="Mensaje de sistema" className="mono text-xs whitespace-pre-wrap bg-paper rounded p-2 max-h-56 overflow-auto mb-3">{preview.system || '(vacío)'}</pre>
+                <pre role="region" tabIndex={0} aria-label="Mensaje de sistema" className="mono text-xs whitespace-pre-wrap bg-paper rounded p-2 max-h-56 overflow-auto mb-3">{preview.system || '(vacío)'}</pre>
                 <p className="text-xs font-semibold text-muted">Mensaje de usuario (tarea y datos)</p>
-                <pre tabIndex={0} aria-label="Mensaje de usuario" className="mono text-xs whitespace-pre-wrap bg-paper rounded p-2 max-h-56 overflow-auto">{preview.user || '(vacío)'}</pre>
+                <pre role="region" tabIndex={0} aria-label="Mensaje de usuario" className="mono text-xs whitespace-pre-wrap bg-paper rounded p-2 max-h-56 overflow-auto">{preview.user || '(vacío)'}</pre>
               </div>
             </div>
           </section>

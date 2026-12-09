@@ -16,7 +16,7 @@ export function Diff({ before, after }: { before: string; after: string }) {
       <p className="hint mb-2">
         <span className="diff-ins px-1">+{added}</span> caracteres añadidos · <span className="diff-del px-1">−{removed}</span> eliminados
       </p>
-      <pre tabIndex={0} aria-label="Diferencias" className="mono text-sm whitespace-pre-wrap panel p-4 leading-relaxed max-h-[32rem] overflow-auto">
+      <pre role="region" tabIndex={0} aria-label="Diferencias" className="mono text-sm whitespace-pre-wrap panel p-4 leading-relaxed max-h-[32rem] overflow-auto">
         {diffs.map(([op, text], i) =>
           op === 0 ? (
             <span key={i}>{text}</span>

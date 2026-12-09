@@ -1,7 +1,9 @@
 /**
- * Motor de ejecución (OE4). Una cola por proveedor: dentro de cada proveedor las llamadas
- * van de una en una para que la concurrencia no altere la latencia; proveedores distintos
- * avanzan en paralelo. Admite cancelación, un reintento como máximo y límite de gasto.
+ * Motor de ejecución (OE4). Una cola por proveedor: dentro de cada proveedor las llamadas van de una
+ * en una, así no se superponen peticiones al mismo proveedor ni se agotan sus límites de frecuencia.
+ * Los proveedores distintos avanzan en paralelo, de modo que la latencia medida incluye la red y la
+ * carga del navegador de ese momento. Admite cancelación, un reintento como máximo y un límite de
+ * gasto de la aplicación, que deja de lanzar llamadas pero no interrumpe las que ya están en curso.
  */
 import { renderPrompt } from './prompt';
 import { estimateCost, findPrice } from './metrics';

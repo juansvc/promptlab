@@ -70,8 +70,17 @@ export interface TestCase {
   split: CaseSplit;
   kind: CaseKind;
   input: string;
-  /** Valores esperados por campo; null significa que el dato no aparece en el documento. */
+  /**
+   * Valores esperados por campo. En un caso con la referencia revisada, null significa que se ha
+   * confirmado que el dato no aparece en el documento.
+   */
   expected: Record<string, string | number | null>;
+  /**
+   * true cuando quien prepara el caso ha revisado todos sus valores esperados. Un caso sin revisar
+   * puede tener campos vacíos que todavía no se han anotado, por eso no se ejecuta.
+   * Ausente en datos anteriores a esta versión: se trata como revisado.
+   */
+  reviewed?: boolean;
 }
 
 export type ProviderId = 'openai' | 'anthropic' | 'gemini' | 'mock';
@@ -120,6 +129,14 @@ export interface Run {
   repetitions: number;
   /** Copia de las tarifas usadas, para que la ejecución sea trazable aunque cambien. */
   prices: ModelPrice[];
+  /**
+   * Copias de los casos (texto y referencia), de las versiones de prompt y de los campos tal como
+   * estaban al ejecutar. Si después se edita un caso, la ejecución se sigue interpretando con su copia.
+   * Ausentes en ejecuciones anteriores a esta versión.
+   */
+  cases?: TestCase[];
+  versions?: PromptVersion[];
+  fields?: FieldDef[];
   requirements: Requirements;
   spendLimitUsd: number;
   status: RunStatus;

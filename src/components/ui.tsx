@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 
 export function useHashRoute(): [string[], (path: string) => void] {
   const read = () => window.location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
@@ -64,11 +64,32 @@ export function SectionTitle({ children, aside }: { children: ReactNode; aside?:
   );
 }
 
-/** Término con su definición accesible al pasar el ratón o al enfocar con teclado. */
+/**
+ * Término con su definición. La definición aparece al pasar el ratón, al enfocar con teclado o al
+ * pulsar (pantallas táctiles), y se asocia al término con aria-describedby para los lectores de pantalla.
+ */
 export function Term({ children, def }: { children: ReactNode; def: string }) {
+  const [open, setOpen] = useState(false);
+  const id = useId();
   return (
-    <span className="underline decoration-dotted decoration-muted underline-offset-2 cursor-help" tabIndex={0} title={def} aria-label={`${typeof children === 'string' ? children : ''}: ${def}`}>
-      {children}
+    <span className="relative inline-block">
+      <button
+        type="button"
+        className="underline decoration-dotted decoration-muted underline-offset-2 cursor-help font-[inherit] text-[inherit]"
+        aria-describedby={id}
+        aria-expanded={open}
+        onClick={() => setOpen((o) => !o)}
+        onFocus={() => setOpen(true)}
+        onBlur={() => setOpen(false)}
+        onMouseEnter={() => setOpen(true)}
+        onMouseLeave={() => setOpen(false)}
+        onKeyDown={(e) => e.key === 'Escape' && setOpen(false)}
+      >
+        {children}
+      </button>
+      <span id={id} role="tooltip" className={open ? 'absolute z-20 left-0 top-full mt-1 w-64 rounded-md bg-ink text-white text-xs font-normal normal-case p-2 shadow-lg text-left' : 'sr-only'}>
+        {def}
+      </span>
     </span>
   );
 }

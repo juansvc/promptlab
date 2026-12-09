@@ -50,7 +50,10 @@ export function RunView({ project, onDone }: { project: Project; onDone: (runId:
     setAlts(vs.flatMap((v) => models.map((m) => newAlt(v.id, m.provider, m.model, v.number))));
   }, [versions, prices, keys]);
 
-  const selectedCases = useMemo(() => (cases ?? []).filter((c) => split === 'todos' || c.split === split), [cases, split]);
+  const inSplit = useMemo(() => (cases ?? []).filter((c) => split === 'todos' || c.split === split), [cases, split]);
+  // Solo se ejecutan casos con la referencia revisada: un campo vacío sin revisar no es un null confirmado.
+  const selectedCases = useMemo(() => inSplit.filter((c) => c.reviewed !== false), [inSplit]);
+  const unreviewed = inSplit.length - selectedCases.length;
   const versionTokens = useMemo(() => {
     const out: Record<string, number> = {};
     for (const v of versions ?? []) {
@@ -97,6 +100,9 @@ export function RunView({ project, onDone }: { project: Project; onDone: (runId:
       caseIds: selectedCases.map((c) => c.id),
       repetitions: reps,
       prices: prices!.filter((p) => alts.some((a) => a.provider === p.provider && a.model === p.model)),
+      cases: selectedCases.map((c) => ({ ...c, expected: { ...c.expected } })),
+      versions: versions!.filter((v) => alts.some((a) => a.versionId === v.id)),
+      fields: project.fields,
       requirements: { minSchema: minSchema / 100, relevance: relevance / 100 },
       spendLimitUsd: limit,
       status: 'en curso',
@@ -213,9 +219,9 @@ export function RunView({ project, onDone }: { project: Project; onDone: (runId:
               <p className="hint">Permiten ver si un mismo caso da resultados distintos.</p>
             </div>
             <div>
-              <label className="field-label" htmlFor="run-limit">Límite de gasto (USD)</label>
+              <label className="field-label" htmlFor="run-limit">Límite de gasto de la aplicación (USD)</label>
               <input id="run-limit" type="number" min={0} step={0.5} className="input" value={limit} onChange={(e) => setLimit(Number(e.target.value))} />
-              <p className="hint">La ejecución se detiene al alcanzarlo. 0 = sin límite.</p>
+              <p className="hint">PromptLab deja de lanzar llamadas cuando el coste estimado acumulado lo alcanza. Las llamadas ya en curso terminan, así que el gasto puede superarlo ligeramente. No sustituye al límite de facturación del proveedor. 0 = sin límite.</p>
             </div>
             <div>
               <label className="field-label" htmlFor="run-schema">Requisito mínimo de esquema (%)</label>
@@ -225,7 +231,7 @@ export function RunView({ project, onDone }: { project: Project; onDone: (runId:
             <div>
               <label className="field-label" htmlFor="run-rel">Umbral de relevancia (puntos de exactitud)</label>
               <input id="run-rel" type="number" min={0} max={50} step={0.5} className="input" value={relevance} onChange={(e) => setRelevance(Number(e.target.value))} />
-              <p className="hint">Diferencias menores se mostrarán como evidencia insuficiente.</p>
+              <p className="hint">Una diferencia igual o menor no se considerará relevante.</p>
             </div>
             <div>
               <label className="field-label" htmlFor="run-name">Nombre (opcional)</label>
@@ -240,7 +246,8 @@ export function RunView({ project, onDone }: { project: Project; onDone: (runId:
               Coste previsto: <strong>{forecast.cost === null ? 'no disponible' : `≈ ${fmtUsd(forecast.cost)}`}</strong>
               {forecast.missingPrices.length > 0 && <> (sin tarifa para {forecast.missingPrices.join(', ')})</>}.
             </p>
-            <p className="hint">La previsión supone que cada respuesta ocupa la mitad del máximo de tokens de salida. El coste real se calcula con el consumo que informa el proveedor.</p>
+            {unreviewed > 0 && <p className="text-sm text-warn mt-1">{unreviewed} casos del conjunto no tienen la referencia revisada y no se ejecutarán.</p>}
+            <p className="hint">Es una previsión: la entrada se estima a partir del número de caracteres y se supone que cada respuesta ocupa la mitad del máximo de tokens de salida. El coste real se calcula con el consumo que informa el proveedor.</p>
             {providersUsed.includes('mock') && !mixed && <p className="mt-2"><span className="pill pill-warn">Modo simulado</span> <span className="hint">Los resultados no representan modelos reales.</span></p>}
             {overLimit && (
               <label className="flex gap-2 items-start mt-3 text-sm">

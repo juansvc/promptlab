@@ -17,7 +17,7 @@ export const INVOICE_FIELDS: FieldDef[] = [
 type RawInvoice = { code: string; split: TestCase['split']; kind: TestCase['kind']; input: string; expected: TestCase['expected'] };
 
 export function invoiceCases(projectId: string, makeId: () => string): TestCase[] {
-  return (invoices as RawInvoice[]).map((inv) => ({ id: makeId(), projectId, ...inv }));
+  return (invoices as RawInvoice[]).map((inv) => ({ id: makeId(), projectId, ...inv, reviewed: true }));
 }
 
 const schemaLines = INVOICE_FIELDS.map((f) => {

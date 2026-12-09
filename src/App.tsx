@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect } from 'react';
+import { Suspense, lazy, useEffect, useRef } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from './db/db';
 import { ensurePrices } from './db/repo';
@@ -42,6 +42,18 @@ export default function App() {
   useEffect(() => {
     document.title = project ? `${project.name} · PromptLab` : 'PromptLab';
   }, [project]);
+
+  // Al cambiar de pantalla, el foco pasa al contenido principal para que el teclado y los lectores
+  // de pantalla no se queden en el enlace pulsado. No se hace en la carga inicial.
+  const routeKey = route.join('/');
+  const firstRoute = useRef(true);
+  useEffect(() => {
+    if (firstRoute.current) {
+      firstRoute.current = false;
+      return;
+    }
+    document.getElementById('main')?.focus({ preventScroll: false });
+  }, [routeKey]);
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -89,7 +101,7 @@ export default function App() {
             </ol>
           </nav>
         )}
-        <main id="main" className="flex-1 min-w-0">
+        <main id="main" tabIndex={-1} className="flex-1 min-w-0 focus:outline-none">
           {route[0] === 'ajustes' ? (
             <SettingsView />
           ) : projectId && project === undefined ? (

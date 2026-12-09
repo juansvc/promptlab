@@ -10,9 +10,9 @@ Autor: Juan Sebastián Vivanco Castro · Directora: Andrea Vanessa Mory Alvarado
 ## Qué hace
 
 1. **Prompt y versiones.** Editor por secciones (rol, contexto, tarea, restricciones, formato de salida, ejemplos y entrada) con variables `{{factura}}`, validación estructural, vista previa de los mensajes y versionado con nota obligatoria y *diff*.
-2. **Casos de prueba.** 30 facturas sintéticas en texto (20 completas, 6 incompletas, 4 ambiguas; 10 de ajuste y 20 de prueba) con el valor esperado de 10 campos. Se pueden editar y añadir.
+2. **Casos de prueba.** 30 facturas sintéticas en texto (20 completas, 6 incompletas, 4 ambiguas; 10 de ajuste y 20 de prueba) con el valor esperado de 10 campos. Se pueden editar y añadir; un caso solo se ejecuta cuando su referencia está marcada como revisada. Cada ejecución guarda una copia de sus casos, versiones y tarifas.
 3. **Ejecutar.** Alternativas = versión de *prompt* × modelo. Proveedores: OpenAI y Anthropic (versión mínima), Google Gemini (opcional) y un adaptador simulado. Previsión de llamadas y coste, límite de gasto, cancelación, un reintento como máximo, llamadas secuenciales por proveedor.
-4. **Comparar.** JSON válido, cumplimiento del esquema, exactitud por campo con reglas por tipo de dato, omisiones y valores inventados, casos inconsistentes entre repeticiones, coste estimado, latencia (mediana; P95 solo con 20 o más observaciones), comparación pareada por caso con «evidencia insuficiente», detalle por caso y exportación CSV.
+4. **Comparar.** JSON válido, cumplimiento del esquema, exactitud por campo con reglas por tipo de dato, omisiones y valores inventados, casos inconsistentes entre repeticiones, coste estimado, latencia (mediana; P95 solo con 20 o más observaciones), comparación pareada por caso (gana A, gana B, empate, diferencia no superior al umbral o pocos casos en común), detalle por caso y exportación CSV. Cuando alguna llamada no informa consumo, el coste se marca como parcial y se indica su cobertura.
 
 Las definiciones exactas están en el apartado 3.3.7 de la memoria y en `src/domain/metrics.ts`.
 
@@ -39,6 +39,19 @@ npx playwright install chromium   # solo la primera vez
 npm run test:e2e     # flujo completo con el simulador; guarda capturas en docs/capturas
 ```
 
+Requisitos: Node.js 20 o posterior y un navegador Chromium para las pruebas de extremo a extremo.
+
+## Versiones y evidencias
+
+| Versión | Fecha | Contenido | Informes de pruebas |
+|---|---|---|---|
+| v0.1.0 (`53a2892`) | 2026-11-11 | Primer incremento funcional (Entrega 2) | `docs/evidencias/axe-2026-11-11.json`, `cors-navegador-2026-11-11.json`, `lighthouse-*.json` |
+| v0.2.0 | 2026-12-08 | Correcciones de la revisión de la Entrega 2: reglas de frontera, coste parcial, copia de casos por ejecución, referencias revisadas, gestión del foco | `docs/evidencias/v0.2.0/` |
+
+## Prototipo de bajo nivel
+
+Ocho esquemas de pantalla enlazados, en `public/prototipo/`. Desplegado en https://promptlab-eight-eta.vercel.app/prototipo/index.html (versión 1, 11 de noviembre de 2026).
+
 Añade `?simulador=rapido` a la URL para que el adaptador simulado responda casi al instante (útil en demostraciones).
 
 ## Despliegue en Vercel
@@ -60,7 +73,8 @@ src/views/       pantallas: proyectos, prompt, casos, ejecutar, comparar, ajuste
 src/data/        caso de estudio: facturas sintéticas, versiones de ejemplo y tarifas
 scripts/         generador determinista de las facturas sintéticas
 tests/e2e/       pruebas de extremo a extremo con Playwright
-docs/            instrumentos de la fase 1 y capturas
+docs/            instrumentos de evaluación, capturas y evidencias de pruebas
+public/prototipo prototipo de bajo nivel navegable
 ```
 
 ## Tarifas por defecto

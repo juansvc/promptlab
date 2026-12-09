@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
+  caseCell,
   compareField,
   comparePair,
   estimateCost,
   forecastRun,
   median,
   normalizeDate,
+  parseAmount,
   parseOutput,
   percentile,
   schemaCompliant,
@@ -49,10 +51,26 @@ describe('normalizeDate', () => {
 });
 
 describe('compareField', () => {
-  it('importes con tolerancia de 0,01', () => {
+  it('importes con tolerancia de 0,01 (igualdad incluida)', () => {
     expect(compareField('amount', 11.5, 11.51)).toBe('correcto');
+    expect(compareField('amount', 11.5, 11.49)).toBe('correcto');
+    expect(compareField('amount', 112, 112.01)).toBe('correcto');
     expect(compareField('amount', 11.5, 11.52)).toBe('incorrecto');
     expect(compareField('amount', 11.5, '11,50')).toBe('correcto');
+    expect(compareField('amount', 11.5, '11.50')).toBe('correcto');
+  });
+  it('importes: rechaza separadores de miles, texto y tipos no numéricos', () => {
+    expect(compareField('amount', 1112, '1.112,00')).toBe('incorrecto');
+    expect(compareField('amount', 1112, '1,112.00')).toBe('incorrecto');
+    expect(compareField('amount', 11.5, '11,50 USD')).toBe('incorrecto');
+    expect(compareField('amount', 1, true)).toBe('incorrecto');
+    expect(parseAmount('  -3,5 ')).toBe(-3.5);
+    expect(parseAmount('abc')).toBeNull();
+  });
+  it('enteros: número entero o cadena de dígitos', () => {
+    expect(compareField('integer', 3, '3')).toBe('correcto');
+    expect(compareField('integer', 3, 3.2)).toBe('incorrecto');
+    expect(compareField('integer', 1, true)).toBe('incorrecto');
   });
   it('identificadores exactos', () => {
     expect(compareField('id', '0912345678', '0912345678')).toBe('correcto');
@@ -140,12 +158,65 @@ describe('summarizeAlternative', () => {
 describe('comparePair', () => {
   const mk = (perCase: Record<string, number>): AlternativeSummary => ({ perCase } as AlternativeSummary);
   const cases = (n: number, v: number) => Object.fromEntries(Array.from({ length: n }, (_, i) => [`c${i}`, v]));
-  it('evidencia insuficiente con menos de 10 casos', () => expect(comparePair(mk(cases(5, 1)), mk(cases(5, 0.5)), 0.02).verdict).toBe('insuficiente'));
-  it('evidencia insuficiente si la diferencia no supera el umbral', () => expect(comparePair(mk(cases(12, 0.9)), mk(cases(12, 0.89)), 0.02).verdict).toBe('insuficiente'));
-  it('indica la alternativa mejor si supera el umbral', () => {
+  it('pocos casos con menos de 10 casos en común', () => expect(comparePair(mk(cases(5, 1)), mk(cases(5, 0.5)), 0.02).verdict).toBe('pocos_casos'));
+  it('por debajo del umbral', () => expect(comparePair(mk(cases(12, 0.9)), mk(cases(12, 0.89)), 0.02).verdict).toBe('bajo_umbral'));
+  it('igual al umbral: no se elige alternativa (la igualdad no supera el umbral)', () => {
+    expect(comparePair(mk(cases(12, 0.9)), mk(cases(12, 0.85)), 0.05).verdict).toBe('bajo_umbral');
+  });
+  it('por encima del umbral indica la alternativa mejor', () => {
     const r = comparePair(mk(cases(12, 0.8)), mk(cases(12, 0.9)), 0.02);
     expect(r.verdict).toBe('B');
     expect(r.bBetter).toBe(12);
+    expect(r.reason).toContain('pp');
+  });
+  it('empate exacto con umbral 0: no elige ninguna', () => {
+    const r = comparePair(mk(cases(12, 0.7)), mk(cases(12, 0.7)), 0);
+    expect(r.verdict).toBe('empate');
+    expect(r.ties).toBe(12);
+  });
+  it('umbral 0 y diferencia mínima: elige la mejor', () => expect(comparePair(mk(cases(12, 0.71)), mk(cases(12, 0.7)), 0).verdict).toBe('A'));
+});
+
+describe('caseCell', () => {
+  it('muestra la media con un decimal y no la redondea a «todos correctos»', () => {
+    expect(caseCell(29 / 30, 10)).toEqual({ label: '9,7', level: 'alto' });
+    expect(caseCell(0.999, 10)).toEqual({ label: '9,9', level: 'alto' });
+  });
+  it('entero cuando la media es exacta', () => {
+    expect(caseCell(1, 10)).toEqual({ label: '10', level: 'todos' });
+    expect(caseCell(0.8, 10)).toEqual({ label: '8', level: 'alto' });
+    expect(caseCell(0.4, 10)).toEqual({ label: '4', level: 'bajo' });
+  });
+});
+
+describe('ausencia frente a esquema', () => {
+  const fields: FieldDef[] = [{ key: 'a', label: 'A', type: 'text' }, { key: 'b', label: 'B', type: 'text' }];
+  const tc: TestCase = { id: 'x', projectId: 'p', code: 'X', split: 'prueba', kind: 'incompleta', input: '', expected: { a: 'hola', b: null } };
+  it('propiedad omitida: exactitud correcta en ese campo, pero incumple el esquema', () => {
+    const s = scoreExecution(exec('{"a":"hola"}'), tc, fields);
+    expect(s.outcomes.b).toBe('correcto');
+    expect(s.schema).toBe(false);
+  });
+  it('null explícito: correcto y cumple el esquema', () => {
+    const s = scoreExecution(exec('{"a":"hola","b":null}'), tc, fields);
+    expect(s.outcomes.b).toBe('correcto');
+    expect(s.schema).toBe(true);
+  });
+  it('cadena vacía: correcto para la exactitud y cumple el esquema por tipo', () => {
+    const s = scoreExecution(exec('{"a":"hola","b":""}'), tc, fields);
+    expect(s.outcomes.b).toBe('correcto');
+    expect(s.schema).toBe(true);
+  });
+});
+
+describe('coste parcial', () => {
+  const alt: Alternative = { id: 'a', label: 'A', versionId: 'v', provider: 'openai', model: 'm', temperature: 0, maxOutputTokens: 400 };
+  const good = '{"numero":"001-001-000000123","fecha":"2026-03-05","total":11.5,"cliente":null}';
+  it('marca el total como parcial e informa la cobertura y el coste por llamada', () => {
+    const s = summarizeAlternative(alt, [exec(good, { repetition: 1 }), exec(good, { repetition: 2, usage: null })], [CASE], FIELDS, [PRICE], { minSchema: 0.95, relevance: 0.02 });
+    expect(s.costPartial).toBe(true);
+    expect(s.costCalls).toBe(1);
+    expect(s.costPerCall).toBeCloseTo((1000 * 1 + 200 * 5) / 1e6);
   });
 });
 

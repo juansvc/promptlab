@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db, uid } from '../db/db';
 import { ConfirmButton, EmptyState, Notice, SectionTitle } from '../components/ui';
+import { parseAmount, parseInteger } from '../domain/metrics';
 import type { CaseKind, CaseSplit, Project, TestCase } from '../domain/types';
 
 const KIND_LABEL: Record<CaseKind, string> = { completa: 'Completa', incompleta: 'Incompleta', ambigua: 'Ambigua' };
@@ -20,6 +21,7 @@ export function CasesView({ project }: { project: Project }) {
     const c: TestCase = {
       id: uid(), projectId: project.id, code: `N${String(n).padStart(2, '0')}`, split: 'prueba', kind: 'completa', input: '',
       expected: Object.fromEntries(project.fields.map((f) => [f.key, null])),
+      reviewed: false,
     };
     await db.cases.add(c);
     setSelectedId(c.id);
@@ -58,6 +60,7 @@ export function CasesView({ project }: { project: Project }) {
                   >
                     <span className="mono font-semibold w-10">{c.code}</span>
                     <span className="flex-1 truncate text-sm text-muted">{c.input.split('\n')[0] || '(sin texto)'}</span>
+                    {c.reviewed === false && <span className="pill pill-warn" title="Referencia sin revisar">Sin revisar</span>}
                     <span className={`pill ${c.kind === 'completa' ? 'pill-neutral' : 'pill-warn'}`}>{KIND_LABEL[c.kind]}</span>
                     <span className="text-xs text-muted w-12 text-right">{c.split}</span>
                   </button>
@@ -79,13 +82,14 @@ function CaseEditor({ project, testCase }: { project: Project; testCase: TestCas
 
   function setExpected(key: string, raw: string, type: string) {
     let v: string | number | null = raw.trim() === '' ? null : raw;
-    if (v !== null && (type === 'amount' || type === 'integer')) {
-      const n = Number(raw.replace(',', '.'));
-      v = Number.isFinite(n) ? n : raw;
-    }
-    setC({ ...c, expected: { ...c.expected, [key]: v } });
+    if (v !== null && type === 'amount') v = parseAmount(raw) ?? raw;
+    if (v !== null && type === 'integer') v = parseInteger(raw) ?? raw;
+    // Cambiar un valor esperado obliga a revisar de nuevo el caso.
+    setC({ ...c, expected: { ...c.expected, [key]: v }, reviewed: false });
   }
   const invalidNumbers = project.fields.filter((f) => (f.type === 'amount' || f.type === 'integer') && typeof c.expected[f.key] === 'string');
+  const invalidDates = project.fields.filter((f) => f.type === 'date' && c.expected[f.key] !== null && c.expected[f.key] !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(String(c.expected[f.key])));
+  const invalid = [...invalidNumbers, ...invalidDates];
 
   return (
     <section className="panel p-4" aria-label={`Caso ${c.code}`}>
@@ -112,7 +116,7 @@ function CaseEditor({ project, testCase }: { project: Project; testCase: TestCas
         </div>
         <div>
           <p className="field-label">Valores esperados</p>
-          <p className="hint mb-2">Deja vacío un campo si el dato no aparece en el documento: la salida correcta será null.</p>
+          <p className="hint mb-2">Deja vacío un campo si el dato no aparece en el documento: la salida correcta será null. Al terminar, marca la referencia como revisada; solo entonces un campo vacío cuenta como dato ausente confirmado y el caso se puede ejecutar.</p>
           <div className="space-y-2">
             {project.fields.map((f) => (
               <div key={f.key} className="grid grid-cols-[1fr_1.2fr] gap-2 items-center">
@@ -126,9 +130,14 @@ function CaseEditor({ project, testCase }: { project: Project; testCase: TestCas
           </div>
         </div>
       </div>
-      {invalidNumbers.length > 0 && <div className="mt-3"><Notice tone="bad">Revisa {invalidNumbers.map((f) => f.label).join(', ')}: debe ser un número.</Notice></div>}
+      {invalidNumbers.length > 0 && <div className="mt-3"><Notice tone="bad">Revisa {invalidNumbers.map((f) => f.label).join(', ')}: debe ser un número, con punto o coma decimal y sin separador de miles.</Notice></div>}
+      {invalidDates.length > 0 && <div className="mt-3"><Notice tone="bad">Revisa {invalidDates.map((f) => f.label).join(', ')}: la fecha debe tener el formato AAAA-MM-DD.</Notice></div>}
+      <label className="flex gap-2 items-start mt-4 text-sm">
+        <input type="checkbox" checked={c.reviewed !== false} disabled={invalid.length > 0 || !c.input.trim()} onChange={(e) => setC({ ...c, reviewed: e.target.checked })} />
+        He revisado todos los valores esperados de este caso (los vacíos son datos ausentes confirmados).
+      </label>
       <div className="flex flex-wrap gap-3 mt-4 items-center">
-        <button className="btn btn-primary" disabled={!dirty || invalidNumbers.length > 0} onClick={async () => { await db.cases.put(c); setSaved(true); setTimeout(() => setSaved(false), 3000); }}>Guardar caso</button>
+        <button className="btn btn-primary" disabled={!dirty || invalid.length > 0} onClick={async () => { await db.cases.put(c); setSaved(true); setTimeout(() => setSaved(false), 3000); }}>Guardar caso</button>
         {dirty && <button className="btn btn-ghost" onClick={() => setC(testCase)}>Descartar cambios</button>}
         {saved && <span role="status" className="pill pill-ok">✓ Caso guardado</span>}
         <span className="ml-auto"><ConfirmButton label="Eliminar caso" confirmLabel="Eliminar definitivamente" onConfirm={() => db.cases.delete(c.id)} /></span>

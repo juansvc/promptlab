@@ -3,7 +3,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { CartesianGrid, Label, Legend, ResponsiveContainer, Scatter, ScatterChart, Tooltip, XAxis, YAxis, ZAxis } from 'recharts';
 import { db } from '../db/db';
 import { EmptyState, Notice, SectionTitle, Term, downloadText, fmtDate, fmtMs, fmtUsd } from '../components/ui';
-import { comparePair, parseOutput, pct, scoreExecution, summarizeAlternative, type AlternativeSummary, type FieldOutcome } from '../domain/metrics';
+import { caseCell, comparePair, parseOutput, pct, scoreExecution, summarizeAlternative, type AlternativeSummary, type FieldOutcome, type PairComparison } from '../domain/metrics';
 import { PROVIDER_NAMES } from '../providers';
 import type { Alternative, Execution, Project, Run, TestCase } from '../domain/types';
 
@@ -14,7 +14,9 @@ export function CompareView({ project, runId }: { project: Project; runId?: stri
   const runs = useLiveQuery(() => db.runs.where('projectId').equals(project.id).reverse().sortBy('createdAt'), [project.id]);
   const run = runs?.find((r) => r.id === runId) ?? runs?.find((r) => r.status !== 'en curso');
   const executions = useLiveQuery(() => (run ? db.executions.where('runId').equals(run.id).toArray() : []), [run?.id]);
-  const cases = useLiveQuery(() => (run ? db.cases.bulkGet(run.caseIds) : []), [run?.id]);
+  // Las ejecuciones guardan una copia de sus casos; las anteriores a esa versión los leen de la base de datos.
+  const liveCases = useLiveQuery(() => (run && !run.cases ? db.cases.bulkGet(run.caseIds) : []), [run?.id]);
+  const cases = run?.cases ?? liveCases;
 
   if (!runs) return <p className="hint">Cargando…</p>;
   if (!run) {
@@ -38,7 +40,7 @@ export function CompareView({ project, runId }: { project: Project; runId?: stri
       >
         Comparar
       </SectionTitle>
-      {executions && cases ? <Results project={project} run={run} executions={executions} cases={cases.filter(Boolean) as TestCase[]} /> : <p className="hint">Cargando resultados…</p>}
+      {executions && cases ? <Results project={run.fields ? { ...project, fields: run.fields } : project} run={run} executions={executions} cases={cases.filter(Boolean) as TestCase[]} /> : <p className="hint">Cargando resultados…</p>}
     </div>
   );
 }
@@ -57,8 +59,8 @@ function Results({ project, run, executions, cases }: { project: Project; run: R
   const pair = byId.get(pairA) && byId.get(pairB) && pairA !== pairB ? comparePair(byId.get(pairA)!, byId.get(pairB)!, run.requirements.relevance) : null;
   const altById = new Map(run.alternatives.map((a) => [a.id, a]));
   const chartData = summaries
-    .filter((s) => s.costPerCase !== null)
-    .map((s) => ({ x: s.costPerCase! * 1000, y: Math.round(s.accuracy * 1000) / 10, name: altById.get(s.alternativeId)!.label, alt: altById.get(s.alternativeId)!, z: 1 }));
+    .filter((s) => s.costPerCall !== null)
+    .map((s) => ({ x: s.costPerCall! * 1000, y: Math.round(s.accuracy * 1000) / 10, name: altById.get(s.alternativeId)!.label, alt: altById.get(s.alternativeId)!, z: 1 }));
   // Color por modelo y forma por versión, para que cada punto se identifique sin depender solo del color.
   const modelList = [...new Set(run.alternatives.map((a) => a.model))];
   const versionList = [...new Set(run.alternatives.map((a) => a.versionId))];
@@ -101,7 +103,7 @@ function Results({ project, run, executions, cases }: { project: Project; run: R
                 <th className="num"><Term def="Proporción de campos iguales a la referencia: media por caso de sus repeticiones y luego media entre casos.">Exactitud por campo</Term></th>
                 <th className="num"><Term def="Casos cuyas repeticiones extrajeron valores distintos.">Casos inconsistentes</Term></th>
                 <th className="num"><Term def="Llamadas que fallaron tras un reintento. Cuentan con exactitud 0.">Fallos</Term></th>
-                <th className="num"><Term def="Suma de (tokens de cada categoría × tarifa) / 1 000 000. Excluye impuestos, descuentos y redondeos de facturación.">Coste estimado</Term></th>
+                <th className="num"><Term def="Suma de (tokens de cada categoría × tarifa) / 1 000 000 de las llamadas que informaron consumo. Si alguna no lo informó, el importe es parcial. Excluye impuestos, descuentos y redondeos de facturación.">Coste estimado</Term></th>
                 <th className="num"><Term def="Mediana del tiempo hasta el primer fragmento de texto, medido en el navegador.">Primer token</Term></th>
                 <th className="num"><Term def="Mediana del tiempo total de respuesta, medido en el navegador; incluye la red.">Tiempo total</Term></th>
                 <th className="num"><Term def="Percentil 95 del tiempo total. Solo se muestra con 20 observaciones o más.">P95</Term></th>
@@ -125,8 +127,10 @@ function Results({ project, run, executions, cases }: { project: Project; run: R
                     <td className="num">{s.inconsistentCases} de {s.casesEvaluated}</td>
                     <td className="num">{s.failures}</td>
                     <td className="num">
+                      {s.costPartial && <span className="block text-xs font-semibold text-warn">Parcial</span>}
                       {fmtUsd(s.costTotal)}
-                      <span className="block text-xs text-muted">{s.costPerCase !== null ? `${fmtUsd(s.costPerCase, 5)} por caso` : ''}{s.costUnavailable ? ` · ${s.costUnavailable} sin consumo` : ''}</span>
+                      <span className="block text-xs text-muted">{s.costCalls} de {s.executions} llamadas con consumo</span>
+                      {s.costPerCall !== null && <span className="block text-xs text-muted">{fmtUsd(s.costPerCall, 5)} por llamada</span>}
                     </td>
                     <td className="num">{fmtMs(s.ttftMedian)}</td>
                     <td className="num">{fmtMs(s.totalMedian)}</td>
@@ -142,7 +146,7 @@ function Results({ project, run, executions, cases }: { project: Project; run: R
       <section className="grid gap-6 2xl:grid-cols-[1fr_28rem]" aria-label="Comparación entre dos alternativas">
         <div className="panel p-4">
           <h3 className="font-semibold mb-1">Exactitud por caso</h3>
-          <p className="hint mb-3">Cada celda es un caso. El número indica cuántos campos coincidieron con la referencia (media de las repeticiones). Selecciona una celda para ver las salidas.</p>
+          <p className="hint mb-3">Cada celda es un caso. El número indica cuántos campos coincidieron con la referencia, como media de las repeticiones, con un decimal cuando no es entero. Selecciona una celda para ver las salidas.</p>
           <CaseStrip run={run} summaries={summaries} cases={cases} fields={project.fields.length} onPick={(altId, caseId) => setInspect({ altId, caseId })} selected={inspect} />
         </div>
         <div className="panel p-4 border-petrol">
@@ -159,8 +163,8 @@ function Results({ project, run, executions, cases }: { project: Project; run: R
           </div>
           {pair ? (
             <div aria-live="polite">
-              <p className={`text-lg font-bold ${pair.verdict === 'insuficiente' ? 'text-warn' : 'text-petrol'}`}>
-                {pair.verdict === 'insuficiente' ? 'Evidencia insuficiente' : `${altById.get(pair.verdict === 'A' ? pairA : pairB)!.label} extrajo mejor en estos casos`}
+              <p className={`text-lg font-bold ${pair.verdict === 'A' || pair.verdict === 'B' ? 'text-petrol' : 'text-warn'}`}>
+                {verdictTitle(pair, altById.get(pairA)!.label, altById.get(pairB)!.label)}
               </p>
               <p className="text-sm mt-1">{pair.reason}</p>
               <dl className="grid grid-cols-3 gap-2 mt-3 text-center">
@@ -182,19 +186,19 @@ function Results({ project, run, executions, cases }: { project: Project; run: R
       <section className="grid gap-6 2xl:grid-cols-2">
         <div className="panel p-4">
           <h3 className="font-semibold mb-1">Exactitud frente a coste</h3>
-          <p className="hint mb-3">Arriba a la izquierda: más exacta y más barata. El color indica el modelo y la forma, la versión del prompt. El coste es estimado.</p>
+          <p className="hint mb-3">Arriba a la izquierda: más exacta y más barata. El color indica el modelo y la forma, la versión del prompt. El coste es estimado por llamada, solo con las llamadas que informaron consumo.</p>
           {chartData.length ? (
-            <div className="h-72" role="img" aria-label={`Gráfico de exactitud frente a coste: ${chartData.map((d) => `${d.name}, ${d.y} % y ${d.x.toFixed(3)} USD por mil casos`).join('; ')}`}>
+            <div className="h-72" role="img" aria-label={`Gráfico de exactitud frente a coste: ${chartData.map((d) => `${d.name}, ${d.y} % y ${d.x.toFixed(3)} USD por mil llamadas`).join('; ')}`}>
               <ResponsiveContainer width="100%" height="100%">
                 <ScatterChart margin={{ top: 16, right: 24, bottom: 28, left: 8 }}>
                   <CartesianGrid stroke="#d5dfdd" />
                   <XAxis type="number" dataKey="x" stroke="#55696f" tickFormatter={(v: number) => v.toFixed(2)}>
-                    <Label value="USD por cada 1000 casos" position="bottom" offset={8} fill="#55696f" />
+                    <Label value="USD por cada 1000 llamadas" position="bottom" offset={8} fill="#55696f" />
                   </XAxis>
                   <YAxis type="number" dataKey="y" domain={[yMin, 100]} unit=" %" stroke="#55696f" />
                   <ZAxis type="number" dataKey="z" range={[420, 420]} />
-                  <Legend verticalAlign="top" height={40} wrapperStyle={{ fontSize: 12 }} />
-                  <Tooltip formatter={(v, n) => (n === 'y' ? `${v} %` : `${Number(v).toFixed(3)} USD / 1000 casos`)} labelFormatter={() => ''} />
+                  <Legend verticalAlign="top" height={40} wrapperStyle={{ fontSize: 12 }} formatter={(v) => <span style={{ color: 'var(--color-ink)' }}>{v}</span>} />
+                  <Tooltip formatter={(v, n) => (n === 'y' ? `${v} %` : `${Number(v).toFixed(3)} USD / 1000 llamadas`)} labelFormatter={() => ''} />
                   {chartData.map((d) => (
                     <Scatter key={d.name} name={d.name} data={[d]} fill={COLORS[modelList.indexOf(d.alt.model) % COLORS.length]} shape={SHAPES[versionList.indexOf(d.alt.versionId) % SHAPES.length]} legendType={SHAPES[versionList.indexOf(d.alt.versionId) % SHAPES.length]} />
                   ))}
@@ -209,11 +213,11 @@ function Results({ project, run, executions, cases }: { project: Project; run: R
           <h3 className="font-semibold mb-1">Resultados por campo</h3>
           <p className="hint mb-3">Proporción de aciertos de cada campo. Entre paréntesis, omisiones (∅) y valores inventados (+).</p>
           <table className="tbl">
-            <thead><tr><th>Campo</th>{run.alternatives.map((a) => <th key={a.id} className="num">{a.label}</th>)}</tr></thead>
+            <thead><tr><th scope="col">Campo</th>{run.alternatives.map((a) => <th scope="col" key={a.id} className="num">{a.label}</th>)}</tr></thead>
             <tbody>
               {project.fields.map((f) => (
                 <tr key={f.key}>
-                  <td>{f.label}</td>
+                  <th scope="row" className="font-normal">{f.label}</th>
                   {summaries.map((s) => {
                     const st = s.byField[f.key];
                     const n = Object.values(st).reduce((a, b) => a + b, 0);
@@ -232,6 +236,16 @@ function Results({ project, run, executions, cases }: { project: Project; run: R
       </section>
     </div>
   );
+}
+
+function verdictTitle(p: PairComparison, a: string, b: string): string {
+  switch (p.verdict) {
+    case 'A': return `${a} extrajo mejor en estos casos`;
+    case 'B': return `${b} extrajo mejor en estos casos`;
+    case 'empate': return 'Empate en estos casos';
+    case 'bajo_umbral': return 'Diferencia por debajo del umbral';
+    default: return 'Pocos casos en común';
+  }
 }
 
 function CaseStrip({ run, summaries, cases, fields, onPick, selected }: { run: Run; summaries: AlternativeSummary[]; cases: TestCase[]; fields: number; onPick: (a: string, c: string) => void; selected: { altId: string; caseId: string } | null }) {
@@ -254,17 +268,19 @@ function CaseStrip({ run, summaries, cases, fields, onPick, selected }: { run: R
                   const v = s.perCase[c.id];
                   const isSel = selected?.altId === a.id && selected.caseId === c.id;
                   if (v === undefined) return <td key={c.id}><span className="block w-9 h-9 rounded bg-paper text-muted grid place-items-center" title="Sin ejecutar">·</span></td>;
-                  const [bg, fg] = v >= 0.999 ? ['var(--color-ok)', '#fff'] : v >= 0.8 ? ['var(--color-ok-soft)', 'var(--color-ok)'] : v >= 0.5 ? ['var(--color-marker)', 'var(--color-ink)'] : ['var(--color-bad)', '#fff'];
+                  const cell = caseCell(v, fields);
+                  const [bg, fg] = { todos: ['var(--color-ok)', '#fff'], alto: ['var(--color-ok-soft)', 'var(--color-ok)'], medio: ['var(--color-marker)', 'var(--color-ink)'], bajo: ['var(--color-bad)', '#fff'] }[cell.level];
                   return (
                     <td key={c.id}>
                       <button
                         type="button"
                         onClick={() => onPick(a.id, c.id)}
-                        className={`w-9 h-9 rounded font-bold grid place-items-center ${isSel ? 'ring-2 ring-ink ring-offset-1' : ''}`}
-                        style={{ background: bg, color: fg, border: v >= 0.8 && v < 0.999 ? '1px solid var(--color-ok)' : undefined }}
-                        aria-label={`${a.label}, caso ${c.code}: ${Math.round(v * fields * 10) / 10} de ${fields} campos correctos`}
+                        className={`w-9 h-9 rounded font-bold grid place-items-center ${cell.label.length > 2 ? 'text-[0.7rem]' : ''} ${isSel ? 'ring-2 ring-ink ring-offset-1' : ''}`}
+                        style={{ background: bg, color: fg, border: cell.level === 'alto' ? '1px solid var(--color-ok)' : undefined }}
+                        title={`Media: ${(v * fields).toLocaleString('es-EC', { maximumFractionDigits: 2 })} de ${fields} campos`}
+                        aria-label={`${a.label}, caso ${c.code}: ${(v * fields).toLocaleString('es-EC', { maximumFractionDigits: 2 })} de ${fields} campos correctos de media`}
                       >
-                        {Math.round(v * fields)}
+                        {cell.label}
                       </button>
                     </td>
                   );
@@ -292,7 +308,7 @@ function Inspector({ project, run, executions, cases, altId, caseId, onClose }: 
       <div className="grid gap-4 2xl:grid-cols-[22rem_1fr]">
         <details open>
           <summary className="cursor-pointer font-semibold text-sm mb-2">Texto del caso</summary>
-          <pre tabIndex={0} aria-label="Texto del caso" className="mono text-xs whitespace-pre-wrap bg-paper rounded p-2 max-h-96 overflow-auto">{tc.input}</pre>
+          <pre role="region" tabIndex={0} aria-label="Texto del caso" className="mono text-xs whitespace-pre-wrap bg-paper rounded p-2 max-h-96 overflow-auto">{tc.input}</pre>
         </details>
         <div className="overflow-x-auto">
           <table className="tbl">
@@ -329,7 +345,7 @@ function Inspector({ project, run, executions, cases, altId, caseId, onClose }: 
           </table>
           <details className="mt-3">
             <summary className="cursor-pointer text-sm font-semibold">Ver salidas en bruto</summary>
-            {execs.map((e) => <pre key={e.id} tabIndex={0} aria-label={`Salida de la repetición ${e.repetition}`} className="mono text-xs whitespace-pre-wrap bg-paper rounded p-2 mt-2 max-h-60 overflow-auto">{`Repetición ${e.repetition}:\n${e.output || e.error || '(vacía)'}`}</pre>)}
+            {execs.map((e) => <pre key={e.id} role="region" tabIndex={0} aria-label={`Salida de la repetición ${e.repetition}`} className="mono text-xs whitespace-pre-wrap bg-paper rounded p-2 mt-2 max-h-60 overflow-auto">{`Repetición ${e.repetition}:\n${e.output || e.error || '(vacía)'}`}</pre>)}
           </details>
           <p className="text-xs text-muted mt-2">✓ correcto · ✕ incorrecto · ∅ omisión · + valor inventado · — sin salida legible</p>
         </div>

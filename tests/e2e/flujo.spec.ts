@@ -50,7 +50,7 @@ test('flujo completo: proyecto de ejemplo, versiones, ejecución simulada y comp
   await expect(page.getByRole('cell', { name: /cumple/ }).first()).toBeVisible();
   await page.getByLabel('A', { exact: true }).selectOption({ index: 0 });
   await page.getByLabel('B', { exact: true }).selectOption({ index: 2 });
-  await expect(page.getByText(/Evidencia insuficiente|extrajo mejor en estos casos/)).toBeVisible();
+  await expect(page.getByText(/Pocos casos en común|Diferencia por debajo del umbral|Empate en estos casos|extrajo mejor en estos casos/)).toBeVisible();
   await shot(page, '07-comparacion');
 
   await page.getByRole('button', { name: /caso F28/ }).first().click();
@@ -92,4 +92,32 @@ test('las claves solo viven en memoria y no aparecen en la exportación', async 
   await shot(page, '10-ajustes-claves');
   await page.reload();
   await expect(page.getByText('Sin claves: solo modo simulado')).toBeVisible();
+});
+
+test('la ejecución conserva su copia de los casos y no ejecuta casos sin referencia revisada', async ({ page }) => {
+  await page.goto('/?simulador=rapido#/');
+  await page.getByRole('button', { name: 'Crear el proyecto de ejemplo' }).click();
+  await page.getByRole('link', { name: /Casos de prueba/ }).click();
+  await page.getByRole('button', { name: 'Añadir caso' }).click();
+  await expect(page.getByText('Sin revisar').first()).toBeVisible();
+
+  await page.getByRole('link', { name: /Ejecutar/ }).click();
+  await expect(page.getByText('1 casos del conjunto no tienen la referencia revisada y no se ejecutarán.')).toBeVisible();
+  await page.getByLabel('Repeticiones por caso').fill('1');
+  await page.getByRole('button', { name: /Ejecutar 80 llamadas/ }).click();
+  await expect(page.getByRole('heading', { name: 'Resumen por alternativa' })).toBeVisible({ timeout: 60_000 });
+
+  // Se edita la referencia de F28 después de ejecutar.
+  await page.getByRole('link', { name: /Casos de prueba/ }).click();
+  await page.getByRole('list', { name: 'Lista de casos' }).getByRole('button', { name: /F28/ }).click();
+  await page.locator('#exp-total').fill('999.99');
+  await expect(page.getByRole('checkbox', { name: /He revisado/ })).not.toBeChecked();
+  await page.getByRole('checkbox', { name: /He revisado/ }).check();
+  await page.getByRole('button', { name: 'Guardar caso' }).click();
+
+  // La comparación sigue usando la referencia con la que se ejecutó.
+  await page.getByRole('link', { name: /Comparar/ }).click();
+  await page.getByRole('button', { name: /caso F28/ }).first().click();
+  await expect(page.getByRole('cell', { name: '230.14', exact: true })).toBeVisible();
+  await expect(page.getByRole('cell', { name: '999.99', exact: true })).toHaveCount(0);
 });
