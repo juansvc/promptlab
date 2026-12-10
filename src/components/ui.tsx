@@ -87,7 +87,8 @@ export function Term({ children, def }: { children: ReactNode; def: string }) {
       >
         {children}
       </button>
-      <span id={id} role="tooltip" className={open ? 'absolute z-20 left-0 top-full mt-1 w-64 rounded-md bg-ink text-white text-xs font-normal normal-case p-2 shadow-lg text-left' : 'sr-only'}>
+      {/* Cerrada se oculta con hidden: sigue disponible como descripción, pero no se suma al nombre del encabezado. */}
+      <span id={id} role="tooltip" hidden={!open} className="absolute z-20 left-0 top-full mt-1 w-64 rounded-md bg-ink text-white text-xs font-normal normal-case p-2 shadow-lg text-left">
         {def}
       </span>
     </span>

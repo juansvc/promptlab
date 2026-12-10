@@ -76,8 +76,19 @@ export async function httpError(res: Response, provider: string): Promise<Provid
     detail = res.statusText;
   }
   const retryable = res.status === 429 || res.status >= 500;
-  const hint = res.status === 401 || res.status === 403 ? ' Revisa la clave de API.' : res.status === 404 ? ' Revisa el nombre exacto del modelo.' : '';
-  return new ProviderError(`${provider} respondió ${res.status}: ${detail}.${hint}`, retryable, res.status);
+  return new ProviderError(`${provider}: ${explainStatus(res.status, detail)} (${res.status}). Mensaje del proveedor: ${detail}`, retryable, res.status);
+}
+
+/** Explicación en español de los errores más frecuentes; el mensaje original se conserva a continuación. */
+export function explainStatus(status: number, detail: string): string {
+  const noCredit = /credit|quota|billing|balance|saldo/i.test(detail);
+  if (status === 401 || status === 403) return 'la clave no es válida, fue revocada o no tiene permiso; revisa la clave de API';
+  if (status === 404) return 'el modelo no existe o la clave no tiene acceso a él; revisa el nombre exacto del modelo';
+  if (noCredit && (status === 400 || status === 402 || status === 429)) return 'la cuenta no tiene saldo suficiente; añade crédito en el panel del proveedor';
+  if (status === 429) return 'se superó el límite de peticiones; espera unos segundos y vuelve a intentarlo';
+  if (status === 400) return 'el proveedor rechazó la petición, por ejemplo por un parámetro que el modelo no admite';
+  if (status >= 500) return 'el proveedor tiene un problema temporal';
+  return 'el proveedor devolvió un error';
 }
 
 export function networkError(e: unknown, provider: string): ProviderError {

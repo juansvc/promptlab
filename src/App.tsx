@@ -12,10 +12,10 @@ const CompareView = lazy(() => import('./views/CompareView').then((m) => ({ defa
 import { SettingsView } from './views/SettingsView';
 
 const STEPS = [
-  { tab: 'prompt', label: 'Prompt y versiones', help: 'Escribe el prompt por secciones y guarda cada cambio como versión.' },
-  { tab: 'casos', label: 'Casos de prueba', help: 'Facturas con el valor esperado de cada campo.' },
-  { tab: 'ejecutar', label: 'Ejecutar', help: 'Elige alternativas y ejecútalas sobre los casos.' },
-  { tab: 'comparar', label: 'Comparar', help: 'Formato, exactitud por campo, coste y latencia.' },
+  { tab: 'prompt', label: 'Prompt y versiones', unit: 'versiones', help: 'Escribe el prompt por secciones y guarda cada cambio como versión.' },
+  { tab: 'casos', label: 'Casos de prueba', unit: 'casos', help: 'Facturas con el valor esperado de cada campo.' },
+  { tab: 'ejecutar', label: 'Ejecutar', unit: 'ejecuciones', help: 'Elige alternativas y ejecútalas sobre los casos.' },
+  { tab: 'comparar', label: 'Comparar', unit: 'ejecuciones terminadas', help: 'Formato, exactitud por campo, coste y latencia.' },
 ] as const;
 
 export default function App() {
@@ -91,7 +91,7 @@ export default function App() {
                     >
                       <span className={`mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold ${active ? 'bg-petrol text-white' : 'bg-petrol-soft text-petrol-dark'}`}>{i + 1}</span>
                       <span>
-                        <span className="block font-semibold text-sm text-ink">{s.label}{n ? <span className="text-muted font-normal"> ({n})</span> : null}</span>
+                        <span className="block font-semibold text-sm text-ink">{s.label}{n ? <><span className="text-muted font-normal" aria-hidden="true"> ({n})</span><span className="sr-only">, {n} {s.unit}</span></> : null}</span>
                         <span className="block text-xs text-muted">{s.help}</span>
                       </span>
                     </a>
@@ -102,6 +102,10 @@ export default function App() {
           </nav>
         )}
         <main id="main" tabIndex={-1} className="flex-1 min-w-0 focus:outline-none">
+          {/* Título de página para lectores de pantalla: cada pantalla tiene un h1 y los apartados visibles empiezan en h2. */}
+          <h1 className="sr-only">
+            {route[0] === 'ajustes' ? 'Ajustes y claves' : projectId ? `${STEPS.find((s) => s.tab === tab)?.label ?? ''}: ${project?.name ?? ''}` : 'Proyectos'}
+          </h1>
           {route[0] === 'ajustes' ? (
             <SettingsView />
           ) : projectId && project === undefined ? (

@@ -135,12 +135,18 @@ export function RunView({ project, onDone }: { project: Project; onDone: (runId:
     }
   }
 
+  // El texto solo cambia en cada hito del 25 % o cuando aparece un error, así el anuncio no se repite en cada llamada.
+  const milestone = progress.total ? Math.floor((progress.done / progress.total) * 4) * 25 : 0;
+  const announcement = running ? `Ejecución: ${milestone} % completado, ${progress.errors} errores.` : '';
+
   return (
     <div>
       <SectionTitle>Ejecutar</SectionTitle>
       {running ? (
-        <div className="panel p-5 mb-6" aria-live="polite">
+        <div className="panel p-5 mb-6">
           <h3 className="font-semibold mb-2">Ejecución en curso</h3>
+          {/* Solo se anuncian hitos (cada 25 %) y nuevos errores, para no saturar el lector de pantalla. */}
+          <p className="sr-only" aria-live="polite">{announcement}</p>
           <progress className="w-full h-3 accent-petrol" max={progress.total} value={progress.done} aria-label="Progreso de la ejecución" />
           <p className="text-sm mt-2">
             {progress.done} de {progress.total} llamadas · gasto estimado {fmtUsd(progress.spent)} · {progress.errors} errores
@@ -231,7 +237,10 @@ export function RunView({ project, onDone }: { project: Project; onDone: (runId:
             <div>
               <label className="field-label" htmlFor="run-rel">Umbral de relevancia (puntos de exactitud)</label>
               <input id="run-rel" type="number" min={0} max={50} step={0.5} className="input" value={relevance} onChange={(e) => setRelevance(Number(e.target.value))} />
-              <p className="hint">Una diferencia igual o menor no se considerará relevante.</p>
+              <p className="hint">
+                Una diferencia igual o menor no se considerará relevante.
+                {selectedCases.length > 0 && ` Con ${selectedCases.length} casos y ${project.fields.length} campos, un campo acertado de más en un caso sube la media ${(100 / (selectedCases.length * project.fields.length)).toLocaleString('es-EC', { maximumFractionDigits: 2 })} puntos; un umbral de ${relevance.toLocaleString('es-EC')} equivale a unos ${Math.ceil((relevance * selectedCases.length * project.fields.length) / 100)} campos de diferencia en total.`}
+              </p>
             </div>
             <div>
               <label className="field-label" htmlFor="run-name">Nombre (opcional)</label>

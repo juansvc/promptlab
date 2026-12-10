@@ -156,7 +156,7 @@ function PricesSection() {
                   <td className="num">{p.input}</td><td className="num">{p.cachedInput}</td><td className="num">{p.cacheWrite}</td><td className="num">{p.output}</td>
                   <td className="whitespace-nowrap">{p.checkedAt}</td>
                   <td className="text-xs max-w-[14rem] break-all">{p.source.startsWith('http') ? <a href={p.source} target="_blank" rel="noreferrer">{p.source.replace(/^https?:\/\//, '')}</a> : p.source}</td>
-                  <td className="whitespace-nowrap"><button className="btn btn-ghost" onClick={() => setDraft(p)}>Editar</button></td>
+                  <td className="whitespace-nowrap"><button className="btn btn-ghost" aria-label={`Editar la tarifa de ${p.model}`} onClick={() => setDraft(p)}>Editar</button></td>
                 </tr>
               ),
             )}

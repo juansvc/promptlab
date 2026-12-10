@@ -162,11 +162,13 @@ function Results({ project, run, executions, cases }: { project: Project; run: R
             </div>
           </div>
           {pair ? (
-            <div aria-live="polite">
+            <div>
+              <div aria-live="polite">
               <p className={`text-lg font-bold ${pair.verdict === 'A' || pair.verdict === 'B' ? 'text-petrol' : 'text-warn'}`}>
                 {verdictTitle(pair, altById.get(pairA)!.label, altById.get(pairB)!.label)}
               </p>
               <p className="text-sm mt-1">{pair.reason}</p>
+              </div>
               <dl className="grid grid-cols-3 gap-2 mt-3 text-center">
                 <div className="bg-paper rounded p-2"><dt className="text-xs text-muted">A mejor</dt><dd className="text-xl font-bold">{pair.aBetter}</dd></div>
                 <div className="bg-paper rounded p-2"><dt className="text-xs text-muted">Empate</dt><dd className="text-xl font-bold">{pair.ties}</dd></div>
@@ -277,7 +279,6 @@ function CaseStrip({ run, summaries, cases, fields, onPick, selected }: { run: R
                         onClick={() => onPick(a.id, c.id)}
                         className={`w-9 h-9 rounded font-bold grid place-items-center ${cell.label.length > 2 ? 'text-[0.7rem]' : ''} ${isSel ? 'ring-2 ring-ink ring-offset-1' : ''}`}
                         style={{ background: bg, color: fg, border: cell.level === 'alto' ? '1px solid var(--color-ok)' : undefined }}
-                        title={`Media: ${(v * fields).toLocaleString('es-EC', { maximumFractionDigits: 2 })} de ${fields} campos`}
                         aria-label={`${a.label}, caso ${c.code}: ${(v * fields).toLocaleString('es-EC', { maximumFractionDigits: 2 })} de ${fields} campos correctos de media`}
                       >
                         {cell.label}
