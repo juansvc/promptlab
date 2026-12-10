@@ -1,0 +1,6 @@
+Ejecución: Ejecución del 9/12/26, 7:33 p. m. (afb836ba-25c0-493a-bb6a-ecaf84523305)
+  v1 · gpt-6-luna                  llamadas= 60  esquema=100.00 %  exactitud= 99.83 %  cumple
+  v1 · claude-haiku-5-5            llamadas= 60  esquema= 88.33 %  exactitud= 88.17 %  no cumple
+  v2 · gpt-6-luna                  llamadas= 60  esquema=100.00 %  exactitud=100.00 %  cumple
+  v2 · claude-haiku-5-5            llamadas= 60  esquema=100.00 %  exactitud=100.00 %  cumple
+Mejor alternativa: ninguna única (empate o ninguna cumple)

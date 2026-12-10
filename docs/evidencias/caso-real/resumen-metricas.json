@@ -1,0 +1,716 @@
+{
+  "run": {
+    "id": "afb836ba-25c0-493a-bb6a-ecaf84523305",
+    "name": "Ejecución del 9/12/26, 7:33 p. m.",
+    "status": "completada",
+    "simulated": false,
+    "createdAt": "2026-12-10T00:33:58.170Z",
+    "finishedAt": "2026-12-10T00:37:32.187Z",
+    "repetitions": 3,
+    "cases": 20,
+    "requirements": {
+      "minSchema": 0.95,
+      "relevance": 0.02
+    },
+    "spendLimitUsd": 0.5,
+    "prices": [
+      {
+        "id": "p-anthropic-haiku",
+        "provider": "anthropic",
+        "model": "claude-haiku-5-5",
+        "label": "Anthropic · claude-haiku-5-5",
+        "input": 0.1,
+        "cachedInput": 0.01,
+        "cacheWrite": 0.125,
+        "output": 0.5,
+        "checkedAt": "2026-11-11",
+        "source": "https://platform.claude.com/docs/en/about-claude/pricing"
+      },
+      {
+        "id": "p-openai-luna",
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "label": "OpenAI · gpt-6-luna",
+        "input": 0.1,
+        "cachedInput": 0.01,
+        "cacheWrite": 0,
+        "output": 0.5,
+        "checkedAt": "2026-11-11",
+        "source": "https://developers.openai.com/api/docs/pricing"
+      }
+    ],
+    "totalCalls": 240,
+    "statusCount": {
+      "ok": 240
+    }
+  },
+  "alternatives": [
+    {
+      "id": "8a3d93d8-d0b9-4f9d-9dfd-098cb8727517",
+      "label": "v1 · gpt-6-luna",
+      "provider": "openai",
+      "model": "gpt-6-luna",
+      "version": 1,
+      "temperature": null,
+      "maxOutputTokens": 600,
+      "executions": 60,
+      "failures": 0,
+      "validJson": 1,
+      "fenced": 0,
+      "schema": 1,
+      "meetsSchema": true,
+      "accuracy": 0.9983333333333334,
+      "inconsistent": 1,
+      "casesEvaluated": 20,
+      "cost": 0.00726,
+      "costPartial": false,
+      "costCalls": 60,
+      "costPerCall": 0.000121,
+      "ttft": 739.3000000000466,
+      "total": 1321.4500000000698,
+      "p95": 2102.5,
+      "tokens": {
+        "input": 20490,
+        "cached": 0,
+        "output": 10422
+      },
+      "retries": 0,
+      "streaming": 60,
+      "byField": {
+        "numero_factura": {
+          "correcto": 60,
+          "incorrecto": 0,
+          "omision": 0,
+          "inventado": 0,
+          "sin_salida": 0
+        },
+        "fecha_emision": {
+          "correcto": 60,
+          "incorrecto": 0,
+          "omision": 0,
+          "inventado": 0,
+          "sin_salida": 0
+        },
+        "ruc_emisor": {
+          "correcto": 60,
+          "incorrecto": 0,
+          "omision": 0,
+          "inventado": 0,
+          "sin_salida": 0
+        },
+        "razon_social_emisor": {
+          "correcto": 60,
+          "incorrecto": 0,
+          "omision": 0,
+          "inventado": 0,
+          "sin_salida": 0
+        },
+        "identificacion_comprador": {
+          "correcto": 60,
+          "incorrecto": 0,
+          "omision": 0,
+          "inventado": 0,
+          "sin_salida": 0
+        },
+        "nombre_comprador": {
+          "correcto": 60,
+          "incorrecto": 0,
+          "omision": 0,
+          "inventado": 0,
+          "sin_salida": 0
+        },
+        "subtotal": {
+          "correcto": 59,
+          "incorrecto": 1,
+          "omision": 0,
+          "inventado": 0,
+          "sin_salida": 0
+        },
+        "iva": {
+          "correcto": 60,
+          "incorrecto": 0,
+          "omision": 0,
+          "inventado": 0,
+          "sin_salida": 0
+        },
+        "total": {
+          "correcto": 60,
+          "incorrecto": 0,
+          "omision": 0,
+          "inventado": 0,
+          "sin_salida": 0
+        },
+        "forma_pago": {
+          "correcto": 60,
+          "incorrecto": 0,
+          "omision": 0,
+          "inventado": 0,
+          "sin_salida": 0
+        }
+      }
+    },
+    {
+      "id": "9296396a-1256-4f5a-a68d-a70a792831c6",
+      "label": "v1 · claude-haiku-5-5",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "version": 1,
+      "temperature": null,
+      "maxOutputTokens": 600,
+      "executions": 60,
+      "failures": 0,
+      "validJson": 0.8833333333333333,
+      "fenced": 53,
+      "schema": 0.8833333333333333,
+      "meetsSchema": false,
+      "accuracy": 0.8816666666666668,
+      "inconsistent": 3,
+      "casesEvaluated": 20,
+      "cost": 0.013647999999999999,
+      "costPartial": false,
+      "costCalls": 60,
+      "costPerCall": 0.00022746666666666665,
+      "ttft": 1297.8000000000466,
+      "total": 1811.6000000000931,
+      "p95": 2680,
+      "tokens": {
+        "input": 29985,
+        "cached": 0,
+        "output": 21299
+      },
+      "retries": 0,
+      "streaming": 60,
+      "byField": {
+        "numero_factura": {
+          "correcto": 53,
+          "incorrecto": 0,
+          "omision": 0,
+          "inventado": 0,
+          "sin_salida": 7
+        },
+        "fecha_emision": {
+          "correcto": 53,
+          "incorrecto": 0,
+          "omision": 0,
+          "inventado": 0,
+          "sin_salida": 7
+        },
+        "ruc_emisor": {
+          "correcto": 53,
+          "incorrecto": 0,
+          "omision": 0,
+          "inventado": 0,
+          "sin_salida": 7
+        },
+        "razon_social_emisor": {
+          "correcto": 53,
+          "incorrecto": 0,
+          "omision": 0,
+          "inventado": 0,
+          "sin_salida": 7
+        },
+        "identificacion_comprador": {
+          "correcto": 53,
+          "incorrecto": 0,
+          "omision": 0,
+          "inventado": 0,
+          "sin_salida": 7
+        },
+        "nombre_comprador": {
+          "correcto": 53,
+          "incorrecto": 0,
+          "omision": 0,
+          "inventado": 0,
+          "sin_salida": 7
+        },
+        "subtotal": {
+          "correcto": 52,
+          "incorrecto": 1,
+          "omision": 0,
+          "inventado": 0,
+          "sin_salida": 7
+        },
+        "iva": {
+          "correcto": 53,
+          "incorrecto": 0,
+          "omision": 0,
+          "inventado": 0,
+          "sin_salida": 7
+        },
+        "total": {
+          "correcto": 53,
+          "incorrecto": 0,
+          "omision": 0,
+          "inventado": 0,
+          "sin_salida": 7
+        },
+        "forma_pago": {
+          "correcto": 53,
+          "incorrecto": 0,
+          "omision": 0,
+          "inventado": 0,
+          "sin_salida": 7
+        }
+      }
+    },
+    {
+      "id": "859f95eb-fb47-4f95-8b75-78e492a67206",
+      "label": "v2 · gpt-6-luna",
+      "provider": "openai",
+      "model": "gpt-6-luna",
+      "version": 2,
+      "temperature": null,
+      "maxOutputTokens": 600,
+      "executions": 60,
+      "failures": 0,
+      "validJson": 1,
+      "fenced": 0,
+      "schema": 1,
+      "meetsSchema": true,
+      "accuracy": 1,
+      "inconsistent": 0,
+      "casesEvaluated": 20,
+      "cost": 0.007274999999999997,
+      "costPartial": false,
+      "costCalls": 60,
+      "costPerCall": 0.00012124999999999995,
+      "ttft": 841.1999999999534,
+      "total": 1390.25,
+      "p95": 2641.8000000000466,
+      "tokens": {
+        "input": 32970,
+        "cached": 0,
+        "output": 7956
+      },
+      "retries": 0,
+      "streaming": 60,
+      "byField": {
+        "numero_factura": {
+          "correcto": 60,
+          "incorrecto": 0,
+          "omision": 0,
+          "inventado": 0,
+          "sin_salida": 0
+        },
+        "fecha_emision": {
+          "correcto": 60,
+          "incorrecto": 0,
+          "omision": 0,
+          "inventado": 0,
+          "sin_salida": 0
+        },
+        "ruc_emisor": {
+          "correcto": 60,
+          "incorrecto": 0,
+          "omision": 0,
+          "inventado": 0,
+          "sin_salida": 0
+        },
+        "razon_social_emisor": {
+          "correcto": 60,
+          "incorrecto": 0,
+          "omision": 0,
+          "inventado": 0,
+          "sin_salida": 0
+        },
+        "identificacion_comprador": {
+          "correcto": 60,
+          "incorrecto": 0,
+          "omision": 0,
+          "inventado": 0,
+          "sin_salida": 0
+        },
+        "nombre_comprador": {
+          "correcto": 60,
+          "incorrecto": 0,
+          "omision": 0,
+          "inventado": 0,
+          "sin_salida": 0
+        },
+        "subtotal": {
+          "correcto": 60,
+          "incorrecto": 0,
+          "omision": 0,
+          "inventado": 0,
+          "sin_salida": 0
+        },
+        "iva": {
+          "correcto": 60,
+          "incorrecto": 0,
+          "omision": 0,
+          "inventado": 0,
+          "sin_salida": 0
+        },
+        "total": {
+          "correcto": 60,
+          "incorrecto": 0,
+          "omision": 0,
+          "inventado": 0,
+          "sin_salida": 0
+        },
+        "forma_pago": {
+          "correcto": 60,
+          "incorrecto": 0,
+          "omision": 0,
+          "inventado": 0,
+          "sin_salida": 0
+        }
+      }
+    },
+    {
+      "id": "6191b3f7-c861-4b29-b429-524e27cf3b99",
+      "label": "v2 · claude-haiku-5-5",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "version": 2,
+      "temperature": null,
+      "maxOutputTokens": 600,
+      "executions": 60,
+      "failures": 0,
+      "validJson": 1,
+      "fenced": 0,
+      "schema": 1,
+      "meetsSchema": true,
+      "accuracy": 1,
+      "inconsistent": 0,
+      "casesEvaluated": 20,
+      "cost": 0.015706000000000005,
+      "costPartial": false,
+      "costCalls": 60,
+      "costPerCall": 0.0002617666666666667,
+      "ttft": 1419.3499999999767,
+      "total": 1820.3000000000466,
+      "p95": 2481.3000000000466,
+      "tokens": {
+        "input": 49605,
+        "cached": 0,
+        "output": 21491
+      },
+      "retries": 0,
+      "streaming": 60,
+      "byField": {
+        "numero_factura": {
+          "correcto": 60,
+          "incorrecto": 0,
+          "omision": 0,
+          "inventado": 0,
+          "sin_salida": 0
+        },
+        "fecha_emision": {
+          "correcto": 60,
+          "incorrecto": 0,
+          "omision": 0,
+          "inventado": 0,
+          "sin_salida": 0
+        },
+        "ruc_emisor": {
+          "correcto": 60,
+          "incorrecto": 0,
+          "omision": 0,
+          "inventado": 0,
+          "sin_salida": 0
+        },
+        "razon_social_emisor": {
+          "correcto": 60,
+          "incorrecto": 0,
+          "omision": 0,
+          "inventado": 0,
+          "sin_salida": 0
+        },
+        "identificacion_comprador": {
+          "correcto": 60,
+          "incorrecto": 0,
+          "omision": 0,
+          "inventado": 0,
+          "sin_salida": 0
+        },
+        "nombre_comprador": {
+          "correcto": 60,
+          "incorrecto": 0,
+          "omision": 0,
+          "inventado": 0,
+          "sin_salida": 0
+        },
+        "subtotal": {
+          "correcto": 60,
+          "incorrecto": 0,
+          "omision": 0,
+          "inventado": 0,
+          "sin_salida": 0
+        },
+        "iva": {
+          "correcto": 60,
+          "incorrecto": 0,
+          "omision": 0,
+          "inventado": 0,
+          "sin_salida": 0
+        },
+        "total": {
+          "correcto": 60,
+          "incorrecto": 0,
+          "omision": 0,
+          "inventado": 0,
+          "sin_salida": 0
+        },
+        "forma_pago": {
+          "correcto": 60,
+          "incorrecto": 0,
+          "omision": 0,
+          "inventado": 0,
+          "sin_salida": 0
+        }
+      }
+    }
+  ],
+  "pairs": [
+    {
+      "a": "v1 · gpt-6-luna",
+      "b": "v1 · claude-haiku-5-5",
+      "kind": "modelos",
+      "sharedCases": 20,
+      "meanDiff": 0.11666666666666667,
+      "aBetter": 4,
+      "bBetter": 0,
+      "ties": 16,
+      "verdict": "A",
+      "reason": "Diferencia media de 11,7 pp en 20 casos, por encima del umbral de 2,0 pp."
+    },
+    {
+      "a": "v1 · gpt-6-luna",
+      "b": "v2 · gpt-6-luna",
+      "kind": "versiones",
+      "sharedCases": 20,
+      "meanDiff": -0.0016666666666666663,
+      "aBetter": 0,
+      "bBetter": 1,
+      "ties": 19,
+      "verdict": "bajo_umbral",
+      "reason": "La diferencia media (0,2 pp) no supera el umbral de relevancia (2,0 pp). Esto no demuestra que sean equivalentes."
+    },
+    {
+      "a": "v1 · claude-haiku-5-5",
+      "b": "v2 · claude-haiku-5-5",
+      "kind": "versiones",
+      "sharedCases": 20,
+      "meanDiff": -0.11833333333333333,
+      "aBetter": 0,
+      "bBetter": 4,
+      "ties": 16,
+      "verdict": "B",
+      "reason": "Diferencia media de 11,8 pp en 20 casos, por encima del umbral de 2,0 pp."
+    },
+    {
+      "a": "v2 · gpt-6-luna",
+      "b": "v2 · claude-haiku-5-5",
+      "kind": "modelos",
+      "sharedCases": 20,
+      "meanDiff": 0,
+      "aBetter": 0,
+      "bBetter": 0,
+      "ties": 20,
+      "verdict": "empate",
+      "reason": "Las dos alternativas obtienen la misma exactitud media en los 20 casos en común."
+    }
+  ],
+  "byKind": {
+    "v1 · gpt-6-luna": {
+      "completa": 1,
+      "incompleta": 1,
+      "ambigua": 0.9888888888888889
+    },
+    "v1 · claude-haiku-5-5": {
+      "completa": 0.9487179487179488,
+      "incompleta": 1,
+      "ambigua": 0.43333333333333335
+    },
+    "v2 · gpt-6-luna": {
+      "completa": 1,
+      "incompleta": 1,
+      "ambigua": 1
+    },
+    "v2 · claude-haiku-5-5": {
+      "completa": 1,
+      "incompleta": 1,
+      "ambigua": 1
+    }
+  },
+  "errors": {},
+  "verif": [
+    {
+      "id": "40f62e90-4797-4c25-a1e4-03cd5111962b",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "origin": "https://promptlab-eight-eta.vercel.app",
+      "ok": true,
+      "detail": "Respuesta: «ok» · 700 ms · consumo 21+4 tokens",
+      "checkedAt": 1796862526785
+    },
+    {
+      "id": "96584acc-08eb-4782-a932-4292186443e6",
+      "provider": "openai",
+      "model": "gpt-6-luna",
+      "origin": "https://promptlab-eight-eta.vercel.app",
+      "ok": true,
+      "detail": "Respuesta: «ok» · 1622 ms · consumo 14+4 tokens",
+      "checkedAt": 1796862522785
+    },
+    {
+      "id": "b526c10b-69ac-4f6f-8aa6-4c967f9470e4",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "origin": "https://promptlab-eight-eta.vercel.app",
+      "ok": false,
+      "detail": "Anthropic respondió 400: Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits..",
+      "checkedAt": 1796862302512
+    },
+    {
+      "id": "95fa0eff-7b6f-41f5-9e8a-757ac52a9c8e",
+      "provider": "openai",
+      "model": "gpt-6-luna",
+      "origin": "https://promptlab-eight-eta.vercel.app",
+      "ok": false,
+      "detail": "OpenAI respondió 429: You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/organization/billing/..",
+      "checkedAt": 1796862297196
+    }
+  ],
+  "checks": [
+    {
+      "id": "40f62e90-4797-4c25-a1e4-03cd5111962b",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "origin": "https://promptlab-eight-eta.vercel.app",
+      "ok": true,
+      "detail": "Respuesta: «ok» · 700 ms · consumo 21+4 tokens",
+      "checkedAt": 1796862526785
+    },
+    {
+      "id": "95fa0eff-7b6f-41f5-9e8a-757ac52a9c8e",
+      "provider": "openai",
+      "model": "gpt-6-luna",
+      "origin": "https://promptlab-eight-eta.vercel.app",
+      "ok": false,
+      "detail": "OpenAI respondió 429: You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/organization/billing/..",
+      "checkedAt": 1796862297196
+    },
+    {
+      "id": "96584acc-08eb-4782-a932-4292186443e6",
+      "provider": "openai",
+      "model": "gpt-6-luna",
+      "origin": "https://promptlab-eight-eta.vercel.app",
+      "ok": true,
+      "detail": "Respuesta: «ok» · 1622 ms · consumo 14+4 tokens",
+      "checkedAt": 1796862522785
+    },
+    {
+      "id": "b526c10b-69ac-4f6f-8aa6-4c967f9470e4",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "origin": "https://promptlab-eight-eta.vercel.app",
+      "ok": false,
+      "detail": "Anthropic respondió 400: Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits..",
+      "checkedAt": 1796862302512
+    }
+  ],
+  "worstCases": [
+    {
+      "label": "v1 · gpt-6-luna",
+      "worst": [
+        {
+          "code": "F28",
+          "kind": "ambigua",
+          "v": 0.9666666666666667
+        },
+        {
+          "code": "F20",
+          "kind": "completa",
+          "v": 1
+        },
+        {
+          "code": "F15",
+          "kind": "completa",
+          "v": 1
+        },
+        {
+          "code": "F17",
+          "kind": "completa",
+          "v": 1
+        }
+      ]
+    },
+    {
+      "label": "v1 · claude-haiku-5-5",
+      "worst": [
+        {
+          "code": "F30",
+          "kind": "ambigua",
+          "v": 0
+        },
+        {
+          "code": "F28",
+          "kind": "ambigua",
+          "v": 0.3
+        },
+        {
+          "code": "F13",
+          "kind": "completa",
+          "v": 0.6666666666666666
+        },
+        {
+          "code": "F12",
+          "kind": "completa",
+          "v": 0.6666666666666666
+        }
+      ]
+    },
+    {
+      "label": "v2 · gpt-6-luna",
+      "worst": [
+        {
+          "code": "F09",
+          "kind": "completa",
+          "v": 1
+        },
+        {
+          "code": "F30",
+          "kind": "ambigua",
+          "v": 1
+        },
+        {
+          "code": "F25",
+          "kind": "incompleta",
+          "v": 1
+        },
+        {
+          "code": "F08",
+          "kind": "completa",
+          "v": 1
+        }
+      ]
+    },
+    {
+      "label": "v2 · claude-haiku-5-5",
+      "worst": [
+        {
+          "code": "F28",
+          "kind": "ambigua",
+          "v": 1
+        },
+        {
+          "code": "F12",
+          "kind": "completa",
+          "v": 1
+        },
+        {
+          "code": "F08",
+          "kind": "completa",
+          "v": 1
+        },
+        {
+          "code": "F20",
+          "kind": "completa",
+          "v": 1
+        }
+      ]
+    }
+  ]
+}

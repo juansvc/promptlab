@@ -50,6 +50,7 @@ Requisitos: Node.js 20 o posterior y un navegador Chromium para las pruebas de e
 | v0.1.0 (`53a2892`) | 2026-11-11 | Primer incremento funcional (Entrega 2) | `docs/evidencias/axe-2026-11-11.json`, `cors-navegador-2026-11-11.json`, `lighthouse-*.json` |
 | v0.2.0 | 2026-12-08 | Correcciones de la revisión de la Entrega 2: reglas de frontera, coste parcial, copia de casos por ejecución, referencias revisadas, gestión del foco | `docs/evidencias/v0.2.0/` |
 | v0.2.1 | 2026-12-08 | Contraste de foco y controles (WCAG 1.4.11), diseño adaptable sin desplazamiento horizontal, script independiente del criterio externo | `docs/evidencias/v0.2.1/` |
+| — | 2026-12-09 | Caso de estudio real: 240 llamadas a OpenAI (gpt-6-luna) y Anthropic (claude-haiku-5-5) desde producción | `docs/evidencias/caso-real/` |
 
 ## Prototipo de bajo nivel
 

@@ -1,0 +1,38 @@
+[
+  {
+    "id": "40f62e90-4797-4c25-a1e4-03cd5111962b",
+    "provider": "anthropic",
+    "model": "claude-haiku-5-5",
+    "origin": "https://promptlab-eight-eta.vercel.app",
+    "ok": true,
+    "detail": "Respuesta: «ok» · 700 ms · consumo 21+4 tokens",
+    "checkedAt": 1796862526785
+  },
+  {
+    "id": "96584acc-08eb-4782-a932-4292186443e6",
+    "provider": "openai",
+    "model": "gpt-6-luna",
+    "origin": "https://promptlab-eight-eta.vercel.app",
+    "ok": true,
+    "detail": "Respuesta: «ok» · 1622 ms · consumo 14+4 tokens",
+    "checkedAt": 1796862522785
+  },
+  {
+    "id": "b526c10b-69ac-4f6f-8aa6-4c967f9470e4",
+    "provider": "anthropic",
+    "model": "claude-haiku-5-5",
+    "origin": "https://promptlab-eight-eta.vercel.app",
+    "ok": false,
+    "detail": "Anthropic respondió 400: Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits..",
+    "checkedAt": 1796862302512
+  },
+  {
+    "id": "95fa0eff-7b6f-41f5-9e8a-757ac52a9c8e",
+    "provider": "openai",
+    "model": "gpt-6-luna",
+    "origin": "https://promptlab-eight-eta.vercel.app",
+    "ok": false,
+    "detail": "OpenAI respondió 429: You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/organization/billing/..",
+    "checkedAt": 1796862297196
+  }
+]
